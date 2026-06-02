@@ -4,7 +4,7 @@ import { fetchProduct, updateProduct, uploadImage, removeImage } from '../api/cl
 import { useAdmin } from '../context/AdminContext'
 import styles from './AdminProductEdit.module.css'
 
-const CATEGORIES = ['socks', 'hats', 'sweaters', 'toys']
+const CATEGORIES = ['socks', 'hats', 'sweaters', 'toys', 'accessories']
 
 export default function AdminProductEdit() {
   const { id } = useParams()
