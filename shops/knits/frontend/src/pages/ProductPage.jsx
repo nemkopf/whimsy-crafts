@@ -1,0 +1,231 @@
+import { useState, useEffect } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { fetchProduct } from '../api/client'
+import { useCart } from '../context/CartContext'
+import { useAdmin } from '../context/AdminContext'
+import styles from './ProductPage.module.css'
+
+/** Render a stored description string as structured HTML.
+ *
+ * Descriptions are stored with:
+ *   \n   = line break within a paragraph / list item
+ *   \n\n = section break (blank line between sections)
+ *
+ * The first line of each section after the opening block is treated as a
+ * section header if it is short (<55 chars) and the block has more than one line.
+ */
+function Description({ text }) {
+  if (!text) return null
+  const blocks = text.split('\n\n').filter(b => b.trim())
+  return (
+    <div className={styles.description}>
+      {blocks.map((block, bi) => {
+        const lines = block.split('\n')
+        const first = lines[0]
+        // Section header: first line of a non-opening block that is short
+        // and the block contains body text after it
+        const isSection = bi > 0 && first.length < 55 && lines.length > 1
+        const bodyLines = isSection ? lines.slice(1) : lines
+        return (
+          <div key={bi} className={styles.descBlock}>
+            {isSection && <p className={styles.descHeader}>{first}</p>}
+            <p className={styles.descPara}>{bodyLines.join('\n')}</p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function ProductPage() {
+  const { id } = useParams()
+  const { addItem } = useCart()
+  const { isAdmin } = useAdmin()
+
+  const [product, setProduct] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [selectedSize, setSelectedSize] = useState(null)
+  const [selectedColor, setSelectedColor] = useState(null)
+  const [added, setAdded] = useState(false)
+  const [activeImage, setActiveImage] = useState(0)
+
+  useEffect(() => {
+    // Reset selections when navigating between products
+    setLoading(true)
+    setError(null)
+    setSelectedSize(null)
+    setSelectedColor(null)
+    setActiveImage(0)
+
+    fetchProduct(id)
+      .then(data => {
+        setProduct(data)
+        setSelectedSize(data.sizes?.[0] ?? null)
+        // Only pre-select color when there is exactly one option;
+        // if multiple options exist the user must choose consciously
+        setSelectedColor(data.colors?.length === 1 ? data.colors[0] : null)
+      })
+      .catch(err => {
+        console.error(err)
+        setError(err.message)
+      })
+      .finally(() => setLoading(false))
+  }, [id])
+
+  function handleColorSelect(color) {
+    setSelectedColor(color)
+    // Switch to the mapped gallery photo for this color (if one is defined)
+    const mapped = product?.color_images?.[color]
+    if (mapped !== undefined) setActiveImage(mapped)
+  }
+
+  function handleAddToCart() {
+    if (!selectedSize || !selectedColor) return
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      emoji: product.emoji,
+      size: selectedSize,
+      color: selectedColor,
+    })
+    setAdded(true)
+    setTimeout(() => setAdded(false), 2000)
+  }
+
+  // canAdd: size always required; color only required when the product has color options
+  const canAdd = selectedSize && (!product?.colors?.length || selectedColor)
+
+  if (loading) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.inner}>
+          <div className={styles.topBar}>
+            <Link to="/" className={styles.back}>← Back to shop</Link>
+          </div>
+          <p className={styles.message}>Loading…</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !product) {
+    return (
+      <div className={styles.notFound}>
+        <p>Product not found.</p>
+        <Link to="/">← Back to shop</Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.inner}>
+        <div className={styles.topBar}>
+          <Link to="/" className={styles.back}>← Back to shop</Link>
+          {isAdmin && (
+            <Link to={`/admin/product/${id}`} className={styles.editLink}>
+              ✎ Edit listing
+            </Link>
+          )}
+        </div>
+
+        <div className={styles.layout}>
+          <div className={styles.imagePanel}>
+            <div className={styles.mainImage}>
+              {product.images && product.images.length > 0
+                ? <img
+                    src={product.images[activeImage]}
+                    alt={product.name}
+                    className={styles.img}
+                  />
+                : <span className={styles.emoji}>{product.emoji}</span>
+              }
+            </div>
+            {product.images && product.images.length > 1 && (
+              <div className={styles.thumbnails}>
+                {product.images.map((src, i) => (
+                  <button
+                    key={i}
+                    className={`${styles.thumb} ${i === activeImage ? styles.thumbActive : ''}`}
+                    onClick={() => setActiveImage(i)}
+                  >
+                    <img src={src} alt={`${product.name} view ${i + 1}`} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className={styles.info}>
+            <p className={styles.category}>{product.category}</p>
+            <h1 className={styles.name}>{product.name}</h1>
+            <p className={styles.price}>${product.price}</p>
+
+            <Description text={product.description} />
+
+            {product.details && Object.keys(product.details).length > 0 && (
+              <table className={styles.details}>
+                <tbody>
+                  {Object.entries(product.details).map(([label, value]) => (
+                    <tr key={label}>
+                      <th>{label}</th>
+                      <td>{value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+
+            <div className={styles.options}>
+              <div className={styles.optionGroup}>
+                <p className={styles.optionLabel}>Size</p>
+                <div className={styles.optionButtons}>
+                  {product.sizes.map(size => (
+                    <button
+                      key={size}
+                      className={`${styles.optionBtn} ${selectedSize === size ? styles.optionBtnActive : ''}`}
+                      onClick={() => setSelectedSize(size)}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.optionGroup}>
+                <p className={styles.optionLabel}>Color</p>
+                <div className={styles.optionButtons}>
+                  {product.colors.map(color => (
+                    <button
+                      key={color}
+                      className={`${styles.optionBtn} ${selectedColor === color ? styles.optionBtnActive : ''}`}
+                      onClick={() => handleColorSelect(color)}
+                    >
+                      {color}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              className={`${styles.addBtn} ${!canAdd ? styles.addBtnDisabled : ''} ${added ? styles.addBtnAdded : ''}`}
+              onClick={handleAddToCart}
+              disabled={!canAdd}
+            >
+              {added ? '✓ Added to cart!' : 'Add to cart'}
+            </button>
+
+            {!canAdd && product && (
+              <p className={styles.hint}>Please select a size{product.colors?.length > 0 ? ' and color' : ''}</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default ProductPage

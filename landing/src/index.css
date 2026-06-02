@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;600&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-brown-dark:    #5c3d2e;
+  --color-brown-mid:     #8c6b5a;
+  --color-accent:        #c97d4e;
+  --color-accent-hover:  #b06840;
+  --color-bg-warm:       #fdf6f0;
+  --color-bg-section:    #f7ede3;
+  --color-text:          #444;
+  --color-text-light:    #888;
+  --color-white:         #fff;
+  --shadow-card:         0 4px 20px rgba(92, 61, 46, 0.10);
+  --shadow-card-hover:   0 8px 32px rgba(92, 61, 46, 0.18);
+  --border-radius:       16px;
+  --max-width:           1100px;
+  --section-padding:     5rem 2rem;
+}
+
+body {
+  font-family: 'Lato', sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-white);
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', serif;
+}

@@ -1,0 +1,45 @@
+.header {
+  background: linear-gradient(135deg, #fdf6f0 0%, #f7ede3 50%, #efd9c8 100%);
+  text-align: center;
+  padding: 6rem 2rem 8rem;
+  position: relative;
+}
+
+.eyebrow {
+  font-family: 'Lato', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 1.25rem;
+}
+
+.title {
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  color: var(--color-brown-dark);
+  line-height: 1.1;
+  margin-bottom: 1.25rem;
+}
+
+.tagline {
+  font-size: 1.3rem;
+  color: var(--color-brown-mid);
+  font-style: italic;
+  font-family: 'Playfair Display', serif;
+}
+
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.wave svg {
+  display: block;
+  width: 100%;
+  height: 60px;
+}

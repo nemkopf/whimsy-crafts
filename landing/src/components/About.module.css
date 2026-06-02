@@ -1,0 +1,29 @@
+.about {
+  background: var(--color-bg-warm);
+  padding: var(--section-padding);
+  text-align: center;
+}
+
+.inner {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 2.2rem;
+  color: var(--color-brown-dark);
+}
+
+.divider {
+  width: 60px;
+  height: 3px;
+  background: var(--color-accent);
+  border-radius: 2px;
+  margin: 1.25rem auto 1.75rem;
+}
+
+.text {
+  color: var(--color-text);
+  line-height: 1.9;
+  font-size: 1.1rem;
+}

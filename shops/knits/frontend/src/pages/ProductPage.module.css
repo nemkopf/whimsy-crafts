@@ -1,0 +1,298 @@
+.page {
+  padding: 2rem 2rem 4rem;
+}
+
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.back {
+  display: inline-block;
+  color: var(--color-brown-mid);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.back:hover {
+  color: var(--color-accent);
+}
+
+.editLink {
+  font-size: 0.85rem;
+  color: var(--color-brown-mid);
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+
+.editLink:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.message {
+  color: var(--color-brown-mid);
+  font-style: italic;
+  margin-top: 2rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+.imagePanel {
+  position: sticky;
+  top: 5rem;
+}
+
+/* Main photo / emoji container */
+.mainImage {
+  background: var(--color-bg-section);
+  border-radius: var(--border-radius);
+  aspect-ratio: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  padding: 0.5rem;
+}
+
+.emoji {
+  font-size: 10rem;
+}
+
+/* Thumbnail strip (shown when a product has multiple photos) */
+.thumbnails {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid var(--color-border);
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb:hover {
+  border-color: var(--color-accent);
+}
+
+.thumbActive {
+  border-color: var(--color-accent);
+}
+
+.category {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 0.5rem;
+}
+
+.name {
+  font-size: 2.2rem;
+  color: var(--color-brown-dark);
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+
+.price {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 1.5rem;
+}
+
+.info {
+  /* right column on the product page — nothing special, just a flex container */
+}
+
+.description {
+  margin-bottom: 2rem;
+}
+
+.descBlock {
+  margin-bottom: 1.25rem;
+}
+
+.descBlock:last-child {
+  margin-bottom: 0;
+}
+
+.descHeader {
+  font-weight: 700;
+  color: var(--color-brown-dark);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.descPara {
+  color: var(--color-text);
+  line-height: 1.8;
+  font-size: 1rem;
+  white-space: pre-line;  /* respects \n line breaks in the stored text */
+  margin: 0;
+}
+
+.details {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.details tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.details tr:last-child {
+  border-bottom: none;
+}
+
+.details th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-light);
+  padding: 0.5rem 1rem 0.5rem 0;
+  width: 40%;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.details td {
+  color: var(--color-text);
+  padding: 0.5rem 0;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.optionLabel {
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+  margin-bottom: 0.6rem;
+}
+
+.optionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.optionBtn {
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  border: 2px solid var(--color-border);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  transition: all 0.15s ease;
+}
+
+.optionBtn:hover {
+  border-color: var(--color-accent);
+}
+
+.optionBtnActive {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-white);
+}
+
+.addBtn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--color-brown-dark);
+  color: var(--color-white);
+  border: none;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: background 0.2s ease;
+}
+
+.addBtn:hover {
+  background: var(--color-accent);
+}
+
+.addBtnDisabled {
+  background: var(--color-border);
+  color: var(--color-text-light);
+  cursor: not-allowed;
+}
+
+.addBtnDisabled:hover {
+  background: var(--color-border);
+}
+
+.addBtnAdded {
+  background: #4caf50;
+}
+
+.addBtnAdded:hover {
+  background: #43a047;
+}
+
+.hint {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  margin-top: 0.75rem;
+}
+
+.notFound {
+  padding: 4rem 2rem;
+  text-align: center;
+}

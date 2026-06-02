@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Lambda build artifacts
+**/backend/package/
+**/backend/function.zip
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+*.tfvars
+!*.tfvars.example
+
+# Terraform state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.lock.info
+.terraform.lock.hcl
+
+# Scraped eBay source data (large, not source code)
+shops/knits/ebay/
+shops/knits/missed_from_ebay/
+
+# Product images — stored in S3, not in git
+shops/knits/frontend/public/images/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

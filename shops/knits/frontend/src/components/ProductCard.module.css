@@ -1,0 +1,70 @@
+.card {
+  background: var(--color-white);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Image container — square, clips both photos and emoji */
+.image {
+  background: var(--color-bg-section);
+  aspect-ratio: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Real product photo — contain keeps the full image, no cropping */
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  padding: 0.5rem;
+  transition: transform 0.3s ease;
+}
+
+.card:hover .img {
+  transform: scale(1.03);
+}
+
+/* Emoji fallback */
+.emoji {
+  font-size: 5rem;
+}
+
+.body {
+  padding: 1.25rem;
+}
+
+.category {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 0.35rem;
+}
+
+.name {
+  font-size: 1.1rem;
+  color: var(--color-brown-dark);
+  margin-bottom: 0.5rem;
+}
+
+.price {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
