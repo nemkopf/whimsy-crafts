@@ -142,25 +142,61 @@ async def stripe_webhook(
 
     if event["type"] == "checkout.session.completed":
         session  = event["data"]["object"]
-        metadata = session.metadata or {}
-        order_id = metadata.get("order_id") if isinstance(metadata, dict) else getattr(metadata, "order_id", None)
+
+        # Stripe objects may be StripeObject (attr access) or plain dict
+        def _s(obj, *keys, default=""):
+            """Safely traverse nested Stripe object attributes or dict keys."""
+            for key in keys:
+                if obj is None:
+                    return default
+                if isinstance(obj, dict):
+                    obj = obj.get(key)
+                else:
+                    obj = getattr(obj, key, None)
+                if obj is None:
+                    return default
+            return obj or default
+
+        metadata = getattr(session, "metadata", {}) or {}
+        order_id = metadata.get("order_id") if isinstance(metadata, dict) \
+                   else getattr(metadata, "order_id", None)
+
         if order_id:
-            shipping    = session.shipping_details
-            addr        = shipping.address if shipping else None
-            total_cents = session.amount_total or 0
+            # Re-fetch the session to get fully populated shipping/customer fields
+            stripe.api_key = get_stripe_secret_key()
+            full             = stripe.checkout.Session.retrieve(session.id)
+            customer_details = getattr(full, "customer_details", None)
+            shipping_details = getattr(full, "shipping_details", None)
+
+            # Address: prefer shipping_details, fall back to customer_details.address
+            # (Stripe Link stores address in customer_details)
+            addr = (
+                getattr(shipping_details, "address", None)
+                or getattr(customer_details, "address", None)
+            )
+            total_cents    = getattr(full, "amount_total", 0) or 0
+            customer_email = (
+                _s(customer_details, "email")
+                or _s(full, "customer_email")
+            )
+            shipping_name  = (
+                _s(shipping_details, "name")
+                or _s(customer_details, "name")
+            )
+
             update_order(order_id, {
                 "status":                   "paid",
-                "customer_email":           session.customer_email or "",
+                "customer_email":           customer_email,
                 "total":                    Decimal(str(total_cents / 100)),
-                "stripe_payment_intent_id": session.payment_intent or "",
-                "shipping_name":            (shipping.name if shipping else "") or "",
+                "stripe_payment_intent_id": _s(session, "payment_intent"),
+                "shipping_name":            shipping_name,
                 "shipping_address": {
-                    "line1":   (addr.line1    if addr else "") or "",
-                    "line2":   (addr.line2    if addr else "") or "",
-                    "city":    (addr.city     if addr else "") or "",
-                    "state":   (addr.state    if addr else "") or "",
-                    "zip":     (addr.postal_code if addr else "") or "",
-                    "country": (addr.country  if addr else "") or "US",
+                    "line1":   _s(addr, "line1"),
+                    "line2":   _s(addr, "line2"),
+                    "city":    _s(addr, "city"),
+                    "state":   _s(addr, "state"),
+                    "zip":     _s(addr, "postal_code"),
+                    "country": _s(addr, "country") or "US",
                 },
             })
             # Send shop owner notification

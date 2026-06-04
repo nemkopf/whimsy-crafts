@@ -1,0 +1,206 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal {
+  background: var(--color-white);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.seller {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-bg-section);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.sellerName {
+  font-weight: 600;
+  color: var(--color-brown-dark);
+  font-size: 1rem;
+}
+
+.close {
+  background: none;
+  border: none;
+  font-size: 1rem;
+  color: var(--color-text-light);
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+.close:hover {
+  background: var(--color-bg-section);
+  color: var(--color-text);
+}
+
+/* Product row */
+.productRow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-bg-section);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.productThumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--color-white);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.productThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.productName {
+  font-size: 0.9rem;
+  color: var(--color-brown-dark);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Form */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-white);
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-brown-dark);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.error {
+  color: #c62828;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.submitBtn {
+  padding: 0.85rem;
+  background: var(--color-brown-dark);
+  color: var(--color-white);
+  border: none;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--color-accent);
+}
+
+.submitBtn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* Success state */
+.success {
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.successIcon {
+  font-size: 2.5rem;
+  color: #2e7d32;
+  margin: 0 0 0.5rem;
+}
+
+.successText {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-brown-dark);
+  margin: 0 0 0.4rem;
+}
+
+.successSub {
+  color: var(--color-text-light);
+  font-size: 0.9rem;
+  margin: 0 0 1.5rem;
+}
+
+.doneBtn {
+  padding: 0.7rem 2rem;
+  background: var(--color-brown-dark);
+  color: var(--color-white);
+  border: none;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.doneBtn:hover {
+  background: var(--color-accent);
+}

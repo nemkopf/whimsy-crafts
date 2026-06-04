@@ -38,6 +38,23 @@ export async function pingAdmin(token) {
 }
 
 /**
+ * Create a Stripe Checkout Session for the given cart items.
+ * Returns { url, order_id } — redirect the browser to `url`.
+ */
+export async function createCheckoutSession(items, customerEmail = '') {
+  const res = await fetch(`${BASE}/payments/checkout-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items, customer_email: customerEmail }),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body.detail || `Checkout failed (${res.status})`)
+  }
+  return res.json()
+}
+
+/**
  * Full-replace a product. Throws on 401 or other errors.
  */
 export async function updateProduct(id, data, token) {
@@ -79,6 +96,22 @@ export async function uploadImage(productId, file, token) {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     throw new Error(body.detail || `Upload failed (${res.status})`)
+  }
+  return res.json()
+}
+
+/**
+ * Send a contact message about a product to the shop owner.
+ */
+export async function sendContactMessage({ product_id, product_name, customer_name, customer_email, message }) {
+  const res = await fetch(`${BASE}/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ product_id, product_name, customer_name, customer_email, message }),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body.detail || `Failed to send message (${res.status})`)
   }
   return res.json()
 }

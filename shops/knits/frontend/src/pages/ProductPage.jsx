@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { fetchProduct } from '../api/client'
 import { useCart } from '../context/CartContext'
 import { useAdmin } from '../context/AdminContext'
+import ContactModal from '../components/ContactModal'
 import styles from './ProductPage.module.css'
 
 /** Render a stored description string as structured HTML.
@@ -49,6 +50,7 @@ function ProductPage() {
   const [selectedColor, setSelectedColor] = useState(null)
   const [added, setAdded] = useState(false)
   const [activeImage, setActiveImage] = useState(0)
+  const [showContact, setShowContact] = useState(false)
 
   useEffect(() => {
     // Reset selections when navigating between products
@@ -87,6 +89,7 @@ function ProductPage() {
       name: product.name,
       price: product.price,
       emoji: product.emoji,
+      image: product.images?.[0] ?? null,
       size: selectedSize,
       color: selectedColor ?? '',
     })
@@ -221,9 +224,23 @@ function ProductPage() {
             {!canAdd && product && (
               <p className={styles.hint}>Please select a size{product.colors?.length > 0 ? ' and color' : ''}</p>
             )}
+
+            <button
+              className={styles.contactBtn}
+              onClick={() => setShowContact(true)}
+            >
+              💬 Message seller
+            </button>
           </div>
         </div>
       </div>
+
+      {showContact && (
+        <ContactModal
+          product={product}
+          onClose={() => setShowContact(false)}
+        />
+      )}
     </div>
   )
 }
