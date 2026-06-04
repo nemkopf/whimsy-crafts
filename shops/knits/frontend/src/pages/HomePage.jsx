@@ -4,7 +4,7 @@ import { fetchProducts } from '../api/client'
 import styles from './HomePage.module.css'
 
 // Products that should appear first, in this order
-const PINNED = ['prod_062', 'prod_038', 'prod_003', 'prod_009']
+const PINNED = ['prod_062', 'prod_038', 'prod_003', 'prod_067']
 
 function sortProducts(list) {
   return [...list].sort((a, b) => {
@@ -23,6 +23,7 @@ function HomePage() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     fetchProducts()
@@ -41,9 +42,9 @@ function HomePage() {
       .finally(() => setLoading(false))
   }, [])
 
-  const filtered = activeCategory === 'All'
-    ? products
-    : products.filter(p => p.category === activeCategory.toLowerCase())
+  const filtered = products
+    .filter(p => activeCategory === 'All' || p.category === activeCategory.toLowerCase())
+    .filter(p => !search.trim() || p.name.toLowerCase().includes(search.trim().toLowerCase()))
 
   return (
     <div className={styles.page}>
@@ -64,6 +65,20 @@ function HomePage() {
 
         {!loading && !error && (
           <>
+            <div className={styles.searchBar}>
+              <span className={styles.searchIcon}>🔍</span>
+              <input
+                className={styles.searchInput}
+                type="search"
+                placeholder="Search products…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+              {search && (
+                <button className={styles.searchClear} onClick={() => setSearch('')}>✕</button>
+              )}
+            </div>
+
             <div className={styles.filters}>
               {categories.map(cat => (
                 <button
@@ -76,11 +91,19 @@ function HomePage() {
               ))}
             </div>
 
-            <div className={styles.grid}>
-              {filtered.map(product => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <p className={styles.count}>
+              {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
+            </p>
+
+            {filtered.length === 0 ? (
+              <p className={styles.noResults}>No items found for "{search}".</p>
+            ) : (
+              <div className={styles.grid}>
+                {filtered.map(product => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>

@@ -37,6 +37,67 @@
   padding: 3rem 2rem;
 }
 
+.searchBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 1rem;
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 0.7rem 2.5rem 0.7rem 2.75rem;
+  border: 2px solid var(--color-border);
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-white);
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--color-brown-dark);
+}
+
+.searchClear {
+  position: absolute;
+  right: 0.9rem;
+  background: none;
+  border: none;
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: 50%;
+}
+
+.searchClear:hover {
+  color: var(--color-text);
+}
+
+.noResults {
+  text-align: center;
+  color: var(--color-text-light);
+  padding: 4rem 2rem;
+  font-size: 1rem;
+}
+
+.count {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  margin: -1.75rem 0 1.5rem;
+}
+
 .filters {
   display: flex;
   gap: 0.75rem;
