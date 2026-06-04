@@ -43,6 +43,26 @@ resource "aws_iam_role_policy" "lambda_dynamo" {
   })
 }
 
+# SSM access — allow Lambda to read secrets from Parameter Store
+resource "aws_iam_role_policy" "lambda_ssm" {
+  name = "knits_lambda_ssm"
+  role = aws_iam_role.lambda_exec.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = ["ssm:GetParameter"]
+      Resource = [
+        "arn:aws:ssm:us-east-1:*:parameter/knits/admin-token",
+        "arn:aws:ssm:us-east-1:*:parameter/knits/stripe/test/secret_key",
+        "arn:aws:ssm:us-east-1:*:parameter/knits/stripe/test/webhook_secret",
+        "arn:aws:ssm:us-east-1:*:parameter/knits/stripe/prod/secret_key",
+        "arn:aws:ssm:us-east-1:*:parameter/knits/stripe/prod/webhook_secret",
+      ]
+    }]
+  })
+}
+
 # S3 access — allow Lambda to upload/delete product images
 resource "aws_iam_role_policy" "lambda_s3" {
   name = "knits_lambda_s3"
@@ -71,12 +91,11 @@ resource "aws_lambda_function" "api" {
   environment {
     variables = {
       PRODUCTS_TABLE = data.aws_dynamodb_table.products.name
-      ORDERS_TABLE = data.aws_dynamodb_table.orders.name
-      ENVIRONMENT = "prod"
-      STRIPE_SECRET_KEY = var.stripe_secret_key
-      STRIPE_WEBHOOK_SECRET = var.stripe_webhook_secret
-      ADMIN_TOKEN = var.admin_token
-      IMAGES_BUCKET = aws_s3_bucket.frontend.id
+      ORDERS_TABLE   = data.aws_dynamodb_table.orders.name
+      ENVIRONMENT    = "prod"
+      STRIPE_ENV     = var.stripe_env
+      IMAGES_BUCKET  = aws_s3_bucket.frontend.id
+      SHOP_EMAIL     = "hello@whimsy-crafts.com"
     }
   }
 }

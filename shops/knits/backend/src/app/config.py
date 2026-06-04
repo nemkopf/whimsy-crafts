@@ -7,15 +7,14 @@ class Settings(BaseSettings):
     products_table: str = "knits-products"
     orders_table: str = "knits-orders"
 
-    # Stripe
-    stripe_secret_key: str = ""
-    stripe_webhook_secret: str = ""
-
-    # Admin
-    admin_token: str = ""
+    # Stripe env — which key set to use: 'test' or 'prod'
+    stripe_env: str = "test"
 
     # S3 — bucket that holds frontend assets + product images
     images_bucket: str = "knits.whimsy-crafts.com"
+
+    # Email
+    shop_email: str = "hello@whimsy-crafts.com"
 
     # Environment
     environment: str = "dev"

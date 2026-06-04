@@ -81,14 +81,14 @@ function ProductPage() {
   }
 
   function handleAddToCart() {
-    if (!selectedSize || !selectedColor) return
+    if (!canAdd) return
     addItem({
       id: product.id,
       name: product.name,
       price: product.price,
       emoji: product.emoji,
       size: selectedSize,
-      color: selectedColor,
+      color: selectedColor ?? '',
     })
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)

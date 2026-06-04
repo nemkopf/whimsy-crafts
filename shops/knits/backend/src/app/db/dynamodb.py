@@ -42,15 +42,41 @@ def get_order(order_id: str):
     return response.get("Item")
 
 
+def _floats_to_decimal(obj):
+    """Recursively convert float values to Decimal for DynamoDB."""
+    from decimal import Decimal
+    if isinstance(obj, float):
+        return Decimal(str(obj))
+    if isinstance(obj, dict):
+        return {k: _floats_to_decimal(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_floats_to_decimal(v) for v in obj]
+    return obj
+
+
 def create_order(order: dict):
-    orders_table.put_item(Item=order)
+    orders_table.put_item(Item=_floats_to_decimal(order))
     return order
 
 
-def update_order_status(order_id: str, status: str):
+def update_order(order_id: str, fields: dict):
+    """Merge `fields` into an existing order record."""
+    from decimal import Decimal
+
+    set_parts, names, values = [], {}, {}
+    for i, (k, v) in enumerate(fields.items()):
+        nk, vk = f"#f{i}", f":v{i}"
+        set_parts.append(f"{nk} = {vk}")
+        names[nk] = k
+        values[vk] = Decimal(str(v)) if isinstance(v, float) else v
+
     orders_table.update_item(
         Key={"order_id": order_id},
-        UpdateExpression="SET #s = :status",
-        ExpressionAttributeNames={"#s": "status"},
-        ExpressionAttributeValues={":status": status},
+        UpdateExpression="SET " + ", ".join(set_parts),
+        ExpressionAttributeNames=names,
+        ExpressionAttributeValues=values,
     )
+
+
+def update_order_status(order_id: str, status: str):
+    update_order(order_id, {"status": status})
