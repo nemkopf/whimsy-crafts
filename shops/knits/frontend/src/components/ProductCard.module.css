@@ -1,5 +1,5 @@
 .card {
-  background: var(--color-white);
+  background: var(--color-bg-section);
   border-radius: var(--border-radius);
   overflow: hidden;
   text-decoration: none;

@@ -13,7 +13,7 @@ function Header() {
           <span className={styles.logoText}>Whimsy Knits</span>
         </Link>
         <nav className={styles.nav}>
-          <Link to="/" className={styles.navLink}>Shop</Link>
+          <a href="https://whimsy-crafts.com" className={styles.navLink}>All shops</a>
           <Link to="/cart" className={styles.cartLink}>
             🛒
             {totalItems > 0 && (

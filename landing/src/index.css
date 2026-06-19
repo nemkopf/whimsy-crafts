@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Raleway:wght@400;500;600&display=swap');
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -7,29 +7,43 @@
 }
 
 :root {
-  --color-brown-dark:    #5c3d2e;
-  --color-brown-mid:     #8c6b5a;
-  --color-accent:        #c97d4e;
-  --color-accent-hover:  #b06840;
-  --color-bg-warm:       #fdf6f0;
-  --color-bg-section:    #f7ede3;
-  --color-text:          #444;
-  --color-text-light:    #888;
+  /* Shared */
+  --color-bg:            #faf8f5;
+  --color-text:          #3a2e30;
+  --color-text-light:    #8a7878;
   --color-white:         #fff;
-  --shadow-card:         0 4px 20px rgba(92, 61, 46, 0.10);
-  --shadow-card-hover:   0 8px 32px rgba(92, 61, 46, 0.18);
-  --border-radius:       16px;
+  --shadow-card:         0 4px 24px rgba(44, 26, 46, 0.09);
+  --shadow-card-hover:   0 12px 40px rgba(44, 26, 46, 0.16);
+  --border-radius:       20px;
   --max-width:           1100px;
-  --section-padding:     5rem 2rem;
+  --section-padding:     2.25rem 2rem;
+
+  /* Knits palette */
+  --color-knits-dark:    #3a2a1a;
+  --color-knits-accent:  #c17a3a;
+  --color-knits-bg:      #fffdf9;
+  --color-knits-tag-bg:  #f5ede2;
+  --color-knits-tag:     #8a6a50;
+  --color-knits-btn:     #f5e6cc;
+  --color-knits-desc:    #6a5050;
+
+  /* Jewelry palette */
+  --color-jewelry-dark:  #2c1a2e;
+  --color-jewelry-accent:#b8860b;
+  --color-jewelry-bg:    #fdfbff;
+  --color-jewelry-tag-bg:#ede8f4;
+  --color-jewelry-tag:   #7a5c80;
+  --color-jewelry-btn:   #f0e8c0;
+  --color-jewelry-desc:  #5a4868;
 }
 
 body {
-  font-family: 'Lato', sans-serif;
+  font-family: 'Raleway', sans-serif;
   color: var(--color-text);
-  background-color: var(--color-white);
+  background-color: var(--color-bg);
   line-height: 1.6;
 }
 
 h1, h2, h3 {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
 }

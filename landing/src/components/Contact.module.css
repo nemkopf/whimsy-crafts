@@ -1,34 +1,34 @@
 .contact {
-  background: linear-gradient(135deg, #5c3d2e, #8c6b5a);
+  background: linear-gradient(135deg, #2c1a2e, #4a2d55);
   padding: var(--section-padding);
   text-align: center;
 }
 
 .title {
-  font-size: 2.2rem;
-  color: var(--color-white);
-  margin-bottom: 1rem;
+  font-size: 1.8rem;
+  color: #f0e8d8;
+  margin-bottom: 0.6rem;
 }
 
 .text {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 1.1rem;
-  margin-bottom: 2rem;
+  color: rgba(240, 220, 180, 0.75);
+  font-size: 0.97rem;
+  margin-bottom: 1.25rem;
 }
 
 .email {
   display: inline-block;
-  padding: 0.75rem 2.5rem;
-  border: 2px solid var(--color-white);
+  padding: 0.65rem 2rem;
+  border: 2px solid rgba(184, 134, 11, 0.7);
   border-radius: 50px;
-  color: var(--color-white);
+  color: #f0e8c0;
   font-weight: 600;
   text-decoration: none;
-  font-size: 1.1rem;
-  transition: background 0.2s ease, color 0.2s ease;
+  font-size: 0.97rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .email:hover {
-  background: var(--color-white);
-  color: var(--color-brown-dark);
+  background: rgba(184, 134, 11, 0.2);
+  border-color: #b8860b;
 }

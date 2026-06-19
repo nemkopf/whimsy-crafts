@@ -1,10 +1,112 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { fetchProduct } from '../api/client'
 import { useCart } from '../context/CartContext'
 import { useAdmin } from '../context/AdminContext'
 import ContactModal from '../components/ContactModal'
 import styles from './ProductPage.module.css'
+
+// ── Zoomable image: scroll to zoom, drag to pan, double-click to reset ──
+function ZoomableImage({ src, alt }) {
+  const containerRef = useRef(null)
+  const transformRef = useRef({ scale: 1, x: 0, y: 0 })
+  const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+  const dragOrigin = useRef({ x: 0, y: 0 })
+
+  // Reset when photo changes
+  useEffect(() => {
+    const t = { scale: 1, x: 0, y: 0 }
+    transformRef.current = t
+    setTransform(t)
+    setIsDragging(false)
+  }, [src])
+
+  // Non-passive wheel listener (passive:true blocks preventDefault)
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    function onWheel(e) {
+      e.preventDefault()
+      const rect = el.getBoundingClientRect()
+      const mx = e.clientX - rect.left
+      const my = e.clientY - rect.top
+      const prev = transformRef.current
+      const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18
+      const newScale = Math.max(1, Math.min(7, prev.scale * factor))
+      const ratio = newScale / prev.scale
+      const newX = newScale === 1 ? 0 : mx - ratio * (mx - prev.x)
+      const newY = newScale === 1 ? 0 : my - ratio * (my - prev.y)
+      const next = { scale: newScale, x: newX, y: newY }
+      transformRef.current = next
+      setTransform(next)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
+
+  function onMouseDown(e) {
+    if (transformRef.current.scale <= 1) return
+    e.preventDefault()
+    setIsDragging(true)
+    dragOrigin.current = {
+      x: e.clientX - transformRef.current.x,
+      y: e.clientY - transformRef.current.y,
+    }
+  }
+
+  function onMouseMove(e) {
+    if (!isDragging) return
+    const next = {
+      ...transformRef.current,
+      x: e.clientX - dragOrigin.current.x,
+      y: e.clientY - dragOrigin.current.y,
+    }
+    transformRef.current = next
+    setTransform(next)
+  }
+
+  function onMouseUp() { setIsDragging(false) }
+
+  function onDoubleClick() {
+    const t = { scale: 1, x: 0, y: 0 }
+    transformRef.current = t
+    setTransform(t)
+    setIsDragging(false)
+  }
+
+  const isZoomed = transform.scale > 1
+
+  return (
+    <div
+      ref={containerRef}
+      className={styles.mainImage}
+      onMouseDown={onMouseDown}
+      onMouseMove={onMouseMove}
+      onMouseUp={onMouseUp}
+      onMouseLeave={onMouseUp}
+      onDoubleClick={onDoubleClick}
+      style={{ cursor: isZoomed ? (isDragging ? 'grabbing' : 'grab') : 'zoom-in' }}
+    >
+      <img
+        src={src}
+        alt={alt}
+        className={styles.img}
+        draggable={false}
+        style={{
+          transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
+          transformOrigin: '0 0',
+          transition: isDragging ? 'none' : 'transform 0.12s ease-out',
+          userSelect: 'none',
+          pointerEvents: 'none',
+        }}
+      />
+      {!isZoomed && (
+        <span className={styles.zoomHint}>scroll to zoom</span>
+      )}
+    </div>
+  )
+}
 
 /** Render a stored description string as structured HTML.
  *
@@ -136,14 +238,15 @@ function ProductPage() {
 
         <div className={styles.layout}>
           <div className={styles.imagePanel}>
-            <div className={styles.mainImage}>
+            <div className={styles.mainImageWrap}>
               {product.images && product.images.length > 0
-                ? <img
+                ? <ZoomableImage
                     src={product.images[activeImage]}
                     alt={product.name}
-                    className={styles.img}
                   />
-                : <span className={styles.emoji}>{product.emoji}</span>
+                : <div className={styles.mainImage}>
+                    <span className={styles.emoji}>{product.emoji}</span>
+                  </div>
               }
             </div>
             {product.images && product.images.length > 1 && (

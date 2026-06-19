@@ -5,17 +5,30 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import styles from './App.module.css'
 
-function App() {
-  const shops = [
-    {
-      name: 'Knits',
-      description: 'Handknitted socks, hats, gloves and more. Made with love from quality wool.',
-      url: 'https://knits.whimsy-crafts.com',
-      available: true,
-      icon: '🧶'
-    }
-  ]
+const SHOPS = [
+  {
+    variant: 'knits',
+    icon: '🧶',
+    title: 'Whimsy Knits',
+    subtitle: 'Fiber Arts & Knitwear',
+    description: 'Cozy handknit hats, scarves, mittens, and more — made from soft, high-quality yarns in colors inspired by the natural world.',
+    tags: ['Hats', 'Scarves', 'Mittens', 'Handmade'],
+    url: 'https://knits.whimsy-crafts.com',
+    available: true,
+  },
+  {
+    variant: 'jewelry',
+    icon: '💎',
+    title: 'Whimsy Jewels',
+    subtitle: 'Gemstone Jewelry',
+    description: 'Artisan bracelets and earrings featuring genuine gemstones — amethyst, chrysoprase, freshwater pearls, and more. Each piece is one of a kind.',
+    tags: ['Bracelets', 'Earrings', 'Gemstones', 'Sterling Silver'],
+    url: 'https://jewelry.whimsy-crafts.com',
+    available: true,
+  },
+]
 
+function App() {
   return (
     <div>
       <Header />
@@ -24,8 +37,8 @@ function App() {
           <h2 className={styles.sectionTitle}>Our Shops</h2>
           <p className={styles.sectionSubtitle}>Each shop is a little world of its own</p>
           <div className={styles.shopsGrid}>
-            {shops.map(shop => (
-              <ShopCard key={shop.name} shop={shop} />
+            {SHOPS.map(shop => (
+              <ShopCard key={shop.variant} shop={shop} />
             ))}
           </div>
         </section>

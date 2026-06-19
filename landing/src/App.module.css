@@ -1,25 +1,33 @@
 .shopsSection {
-  padding: var(--section-padding);
-  max-width: var(--max-width);
+  padding: 2rem 2rem 2.5rem;
+  max-width: 900px;
   margin: 0 auto;
   text-align: center;
 }
 
 .sectionTitle {
-  font-size: 2.2rem;
-  color: var(--color-brown-dark);
-  margin-bottom: 0.5rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem;
+  font-style: italic;
+  color: #2c1a2e;
+  margin-bottom: 0.25rem;
 }
 
 .sectionSubtitle {
   color: var(--color-text-light);
-  font-size: 1rem;
-  margin-bottom: 3rem;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
 }
 
 .shopsGrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
   justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .shopsGrid {
+    grid-template-columns: 1fr;
+  }
 }

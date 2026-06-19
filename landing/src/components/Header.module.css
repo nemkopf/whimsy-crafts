@@ -1,32 +1,38 @@
 .header {
-  background: linear-gradient(135deg, #fdf6f0 0%, #f7ede3 50%, #efd9c8 100%);
+  background: linear-gradient(135deg, #faf8f5 0%, #f4f0f7 50%, #ede6f4 100%);
   text-align: center;
-  padding: 6rem 2rem 8rem;
+  padding: 2.25rem 2rem 4rem;
   position: relative;
 }
 
 .eyebrow {
-  font-family: 'Lato', sans-serif;
-  font-size: 0.8rem;
+  font-family: 'Raleway', sans-serif;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.25em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--color-accent);
-  margin-bottom: 1.25rem;
+  color: #a890b0;
+  margin-bottom: 0.75rem;
 }
 
 .title {
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  color: var(--color-brown-dark);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-style: italic;
+  font-weight: 400;
+  color: #2c1a2e;
   line-height: 1.1;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
 }
 
 .tagline {
-  font-size: 1.3rem;
-  color: var(--color-brown-mid);
-  font-style: italic;
-  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: #7a6880;
+  font-family: 'Raleway', sans-serif;
+  font-weight: 400;
+  max-width: 420px;
+  margin: 0 auto;
+  line-height: 1.6;
 }
 
 .wave {
@@ -41,5 +47,5 @@
 .wave svg {
   display: block;
   width: 100%;
-  height: 60px;
+  height: 40px;
 }

@@ -29,7 +29,7 @@ def get_products(category: str = Query(default=None)):
 @router.get("/{product_id}")
 def get_single_product(product_id: str):
     product = get_product(product_id)
-    if product is None:
+    if product is None or product.get("status") != "for sale":
         raise HTTPException(status_code=404, detail="Product not found")
     return product
 

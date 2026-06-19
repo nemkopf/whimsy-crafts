@@ -27,10 +27,10 @@ def update_product(product_id: str, data: dict) -> dict:
 
 
 def list_products(category: str = None):
+    filter_expr = Attr("status").eq("for sale")
     if category:
-        response = products_table.scan(FilterExpression=Attr("category").eq(category))
-    else:
-        response = products_table.scan()
+        filter_expr = filter_expr & Attr("category").eq(category)
+    response = products_table.scan(FilterExpression=filter_expr)
     return response.get("Items", [])
 
 

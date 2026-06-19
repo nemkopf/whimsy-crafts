@@ -164,7 +164,9 @@ async def stripe_webhook(
         if order_id:
             # Re-fetch the session to get fully populated shipping/customer fields
             stripe.api_key = get_stripe_secret_key()
-            full             = stripe.checkout.Session.retrieve(session.id)
+            full             = stripe.checkout.Session.retrieve(
+                session.id, expand=["line_items"]
+            )
             customer_details = getattr(full, "customer_details", None)
             shipping_details = getattr(full, "shipping_details", None)
 
@@ -199,9 +201,29 @@ async def stripe_webhook(
                     "country": _s(addr, "country") or "US",
                 },
             })
+            # Log full order details to CloudWatch so nothing is ever lost
+            stripe_line_items = list(getattr(getattr(full, "line_items", None), "data", None) or [])
+            print(f"[order] ORDER_ID={order_id}")
+            print(f"[order] CUSTOMER={customer_email}  SHIP_TO={shipping_name}")
+            addr_parts = [
+                _s(addr, "line1"), _s(addr, "line2"),
+                _s(addr, "city"), _s(addr, "state"),
+                _s(addr, "postal_code"), _s(addr, "country"),
+            ]
+            print(f"[order] ADDRESS={', '.join(p for p in addr_parts if p)}")
+            print(f"[order] TOTAL=${total_cents / 100:.2f}")
+            for li in stripe_line_items:
+                desc = getattr(li, "description", None) or (li.get("description","") if isinstance(li, dict) else "")
+                qty  = getattr(li, "quantity",    1)    or (li.get("quantity",   1) if isinstance(li, dict) else 1)
+                amt  = getattr(li, "amount_subtotal", 0) or (li.get("amount_subtotal", 0) if isinstance(li, dict) else 0)
+                print(f"[order]   ITEM: {desc!r}  qty={qty}  subtotal=${(amt or 0)/100:.2f}")
+
             # Send shop owner notification
             order = get_order(order_id)
             if order:
-                send_order_notification(order)
+                db_items = order.get("items", [])
+                for i in db_items:
+                    print(f"[order]   DB_ITEM: {i.get('name','')}  size={i.get('size','')}  color={i.get('color','')}  qty={i.get('quantity',1)}  price=${i.get('price',0)}")
+                send_order_notification(order, stripe_line_items=stripe_line_items)
 
     return {"status": "ok"}

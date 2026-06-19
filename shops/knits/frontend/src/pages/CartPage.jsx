@@ -1,9 +1,29 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { createCheckoutSession } from '../api/client'
 import styles from './CartPage.module.css'
 
 function CartPage() {
   const { cart, removeItem, updateQuantity, totalPrice } = useCart()
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
+  const [checkoutError, setCheckoutError]     = useState('')
+
+  const FREE_SHIPPING_THRESHOLD = 75
+  const shippingCost = totalPrice >= FREE_SHIPPING_THRESHOLD ? 0 : 6
+  const orderTotal   = totalPrice + shippingCost
+
+  async function handleCheckout() {
+    setCheckoutLoading(true)
+    setCheckoutError('')
+    try {
+      const { url } = await createCheckoutSession(cart)
+      window.location.href = url
+    } catch (err) {
+      setCheckoutError(err.message)
+      setCheckoutLoading(false)
+    }
+  }
 
   if (cart.length === 0) {
     return (
@@ -25,7 +45,11 @@ function CartPage() {
           <div className={styles.items}>
             {cart.map((item, index) => (
               <div key={index} className={styles.item}>
-                <div className={styles.itemEmoji}>{item.emoji}</div>
+                <div className={styles.itemEmoji}>
+                  {item.image
+                    ? <img src={item.image} alt={item.name} className={styles.itemThumb} />
+                    : item.emoji}
+                </div>
                 <div className={styles.itemDetails}>
                   <h3 className={styles.itemName}>{item.name}</h3>
                   <p className={styles.itemMeta}>{item.size} · {item.color}</p>
@@ -62,14 +86,28 @@ function CartPage() {
             </div>
             <div className={styles.summaryRow}>
               <span>Shipping</span>
-              <span className={styles.shipping}>Calculated at checkout</span>
+              <span className={shippingCost === 0 ? styles.shippingFree : styles.shipping}>
+                {shippingCost === 0 ? 'Free 🎉' : `$${shippingCost.toFixed(2)}`}
+              </span>
             </div>
+            {totalPrice < FREE_SHIPPING_THRESHOLD && (
+              <p className={styles.freeShippingNudge}>
+                Add ${(FREE_SHIPPING_THRESHOLD - totalPrice).toFixed(2)} more for free shipping
+              </p>
+            )}
             <div className={`${styles.summaryRow} ${styles.total}`}>
               <span>Total</span>
-              <span>${totalPrice.toFixed(2)}</span>
+              <span>${orderTotal.toFixed(2)}</span>
             </div>
-            <button className={styles.checkoutBtn}>
-              Proceed to checkout
+            {checkoutError && (
+              <p className={styles.checkoutError}>{checkoutError}</p>
+            )}
+            <button
+              className={styles.checkoutBtn}
+              onClick={handleCheckout}
+              disabled={checkoutLoading}
+            >
+              {checkoutLoading ? 'Redirecting…' : 'Proceed to checkout'}
             </button>
             <Link to="/" className={styles.continueLink}>← Continue shopping</Link>
           </div>

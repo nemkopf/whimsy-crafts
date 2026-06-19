@@ -7,8 +7,8 @@ function Contact() {
             <p className={styles.text}>
                 Questions, custom orders, or just want to say hello?
             </p>
-            <a href="mailto:nemkopf@gmail.com" className={styles.email}>
-                nemkopf@gmail.com
+            <a href="mailto:hello@whimsy-crafts.com" className={styles.email}>
+                hello@whimsy-crafts.com
             </a>
         </section>
     )

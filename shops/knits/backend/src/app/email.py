@@ -7,7 +7,7 @@ _ses = boto3.client("ses", region_name=settings.aws_region)
 FROM_ADDRESS = f"Whimsy Crafts Orders <orders@whimsy-crafts.com>"
 
 
-def send_order_notification(order: dict) -> None:
+def send_order_notification(order: dict, stripe_line_items=None) -> None:
     """Send a new-order notification to the shop owner."""
     order_id = order.get("order_id", "—")
     customer = order.get("customer_email") or "—"
@@ -15,15 +15,32 @@ def send_order_notification(order: dict) -> None:
     items    = order.get("items", [])
     shipping = order.get("shipping_address", {})
 
-    items_html = "".join(
-        f"<tr>"
-        f"<td style='padding:4px 8px'>{i.get('emoji','')} {i.get('name','')}</td>"
-        f"<td style='padding:4px 8px'>{i.get('size','')} / {i.get('color','')}</td>"
-        f"<td style='padding:4px 8px'>×{i.get('quantity',1)}</td>"
-        f"<td style='padding:4px 8px'>${i.get('price',0)}</td>"
-        f"</tr>"
-        for i in items
-    )
+    if items:
+        # Full detail from DynamoDB — emoji, size, color
+        items_html = "".join(
+            f"<tr>"
+            f"<td style='padding:4px 8px'>{i.get('emoji','')} {i.get('name','')}</td>"
+            f"<td style='padding:4px 8px'>{i.get('size','')} / {i.get('color','')}</td>"
+            f"<td style='padding:4px 8px'>×{i.get('quantity',1)}</td>"
+            f"<td style='padding:4px 8px'>${i.get('price',0)}</td>"
+            f"</tr>"
+            for i in items
+        )
+    elif stripe_line_items:
+        # Fallback: use Stripe's expanded line_items (no emoji/size/color)
+        def _li(li, attr, default=None):
+            return getattr(li, attr, None) if not isinstance(li, dict) else li.get(attr, default)
+        items_html = "".join(
+            f"<tr>"
+            f"<td style='padding:4px 8px'>{_li(li,'description','')}</td>"
+            f"<td style='padding:4px 8px'>—</td>"
+            f"<td style='padding:4px 8px'>×{_li(li,'quantity',1)}</td>"
+            f"<td style='padding:4px 8px'>${(_li(li,'amount_subtotal',0) or 0) / 100:.2f}</td>"
+            f"</tr>"
+            for li in stripe_line_items
+        )
+    else:
+        items_html = "<tr><td colspan='4' style='padding:4px 8px;color:#888'>Item details unavailable</td></tr>"
 
     addr_line = ", ".join(filter(None, [
         shipping.get("line1"), shipping.get("line2"),
