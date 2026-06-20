@@ -17,13 +17,25 @@ def get_product(product_id: str):
 
 
 def update_product(product_id: str, data: dict) -> dict:
-    """Full replace of a product. Returns the saved dict with float price."""
+    """Full replace of a product. Preserves status field. Returns the saved dict with float price."""
     from decimal import Decimal
+    existing = get_product(product_id)
     item = {**data, "id": product_id}
+    if existing and "status" in existing:
+        item["status"] = existing["status"]
     if "price" in item:
         item["price"] = Decimal(str(item["price"]))
     products_table.put_item(Item=item)
     return {**data, "id": product_id}   # return original types for JSON
+
+
+def update_product_status(product_id: str, status: str):
+    products_table.update_item(
+        Key={"id": product_id},
+        UpdateExpression="SET #s = :v",
+        ExpressionAttributeNames={"#s": "status"},
+        ExpressionAttributeValues={":v": status},
+    )
 
 
 def list_products(category: str = None):

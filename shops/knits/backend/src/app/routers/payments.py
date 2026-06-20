@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Header, Request
 from pydantic import BaseModel
 
 from app.config import settings
-from app.db.dynamodb import create_order, get_order, update_order
+from app.db.dynamodb import create_order, get_order, update_order, update_product_status
 from app.email import send_order_notification
 from app.secrets import get_stripe_secret_key, get_stripe_webhook_secret
 
@@ -224,6 +224,9 @@ async def stripe_webhook(
                 db_items = order.get("items", [])
                 for i in db_items:
                     print(f"[order]   DB_ITEM: {i.get('name','')}  size={i.get('size','')}  color={i.get('color','')}  qty={i.get('quantity',1)}  price=${i.get('price',0)}")
+                    if i.get("id"):
+                        update_product_status(i["id"], "sold")
+                        print(f"[order]   MARKED_SOLD: {i['id']}")
                 send_order_notification(order, stripe_line_items=stripe_line_items)
 
     return {"status": "ok"}

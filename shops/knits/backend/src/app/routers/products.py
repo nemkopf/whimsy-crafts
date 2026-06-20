@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel
 
 from app.auth import verify_admin
-from app.db.dynamodb import get_product, list_products, update_product
+from app.db.dynamodb import get_product, list_products, update_product, update_product_status
 
 router = APIRouter()
 
@@ -32,6 +32,21 @@ def get_single_product(product_id: str):
     if product is None or product.get("status") != "for sale":
         raise HTTPException(status_code=404, detail="Product not found")
     return product
+
+
+class StatusUpdate(BaseModel):
+    status: str
+
+
+@router.put("/{product_id}/status", dependencies=[Depends(verify_admin)])
+def update_single_product_status(product_id: str, body: StatusUpdate):
+    if get_product(product_id) is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    allowed = {"for sale", "sold", "sold on ebay"}
+    if body.status not in allowed:
+        raise HTTPException(status_code=400, detail=f"status must be one of: {allowed}")
+    update_product_status(product_id, body.status)
+    return {"id": product_id, "status": body.status}
 
 
 @router.put("/{product_id}", dependencies=[Depends(verify_admin)])

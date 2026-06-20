@@ -117,6 +117,23 @@ export async function sendContactMessage({ product_id, product_name, customer_na
 }
 
 /**
+ * Set a product's status (e.g. "for sale", "sold").
+ */
+export async function updateProductStatus(id, status, token) {
+  const res = await fetch(`${BASE}/products/${encodeURIComponent(id)}/status`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': token,
+    },
+    body: JSON.stringify({ status }),
+  })
+  if (res.status === 401) throw new Error('Unauthorized')
+  if (!res.ok) throw new Error(`Status update failed (${res.status})`)
+  return res.json()
+}
+
+/**
  * Remove the image at `index` from a product's image list.
  * Returns { images: [...] } with the updated image list.
  */

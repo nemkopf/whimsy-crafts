@@ -47,6 +47,12 @@
   padding-left: 1rem;
 }
 
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .viewLink {
   color: #e8d5be;
   text-decoration: none;
@@ -54,6 +60,42 @@
 }
 
 .viewLink:hover { color: #fff; }
+
+.statusForSale {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #2d6a2d;
+  color: #b6f0b6;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.statusSold {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #7a2020;
+  color: #f5b0b0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.markForSaleBtn {
+  background: #c8963c;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.markForSaleBtn:hover:not(:disabled) { background: #a87830; }
+.markForSaleBtn:disabled { opacity: 0.6; cursor: default; }
 
 /* Content */
 .inner {

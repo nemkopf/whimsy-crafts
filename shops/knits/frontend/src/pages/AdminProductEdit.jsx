@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { fetchProduct, updateProduct, uploadImage, removeImage } from '../api/client'
+import { fetchProduct, updateProduct, uploadImage, removeImage, updateProductStatus } from '../api/client'
 import { useAdmin } from '../context/AdminContext'
 import styles from './AdminProductEdit.module.css'
 
@@ -16,6 +16,8 @@ export default function AdminProductEdit() {
   const [saving, setSaving] = useState(false)
   const [saveState, setSaveState] = useState(null) // null | 'saved' | 'error'
   const [errorMsg, setErrorMsg] = useState('')
+  const [status, setStatus] = useState('for sale')
+  const [statusUpdating, setStatusUpdating] = useState(false)
   const [imageUploading, setImageUploading] = useState(false)
   const [imageError, setImageError] = useState('')
   const [removingIndex, setRemovingIndex] = useState(null) // index being removed
@@ -48,6 +50,7 @@ export default function AdminProductEdit() {
       setColorsText((p.colors ?? []).join('\n'))
       setDetails(Object.entries(p.details ?? {}).map(([k, v]) => ({ key: k, value: v })))
       setColorImages({ ...(p.color_images ?? {}) })
+      setStatus(p.status ?? 'for sale')
     }).finally(() => setLoading(false))
   }, [id, isAdmin])
 
@@ -104,6 +107,21 @@ export default function AdminProductEdit() {
       setImageError(err.message)
     } finally {
       setRemovingIndex(null)
+    }
+  }
+
+  // ── Status toggle ──────────────────────────────────────────────────────────
+
+  async function handleMarkForSale() {
+    setStatusUpdating(true)
+    try {
+      await updateProductStatus(id, 'for sale', token)
+      setStatus('for sale')
+    } catch (err) {
+      if (err.message === 'Unauthorized') navigate('/admin/login')
+      else setErrorMsg(err.message)
+    } finally {
+      setStatusUpdating(false)
     }
   }
 
@@ -175,10 +193,25 @@ export default function AdminProductEdit() {
         <div className={styles.topbarLeft}>
           <Link to="/admin/products" className={styles.navLink}>← Products</Link>
           <span className={styles.breadcrumb}>{id}</span>
+          <span className={status === 'for sale' ? styles.statusForSale : styles.statusSold}>
+            {status}
+          </span>
         </div>
-        <Link to={`/product/${id}`} className={styles.viewLink} target="_blank" rel="noreferrer">
-          View listing ↗
-        </Link>
+        <div className={styles.topbarRight}>
+          {status !== 'for sale' && (
+            <button
+              type="button"
+              className={styles.markForSaleBtn}
+              onClick={handleMarkForSale}
+              disabled={statusUpdating}
+            >
+              {statusUpdating ? 'Updating…' : 'Mark as For Sale'}
+            </button>
+          )}
+          <Link to={`/product/${id}`} className={styles.viewLink} target="_blank" rel="noreferrer">
+            View listing ↗
+          </Link>
+        </div>
       </div>
 
       <div className={styles.inner}>
