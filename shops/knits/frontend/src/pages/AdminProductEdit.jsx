@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { fetchProduct, updateProduct, uploadImage, removeImage, updateProductStatus } from '../api/client'
+import { fetchAdminProduct, updateProduct, uploadImage, removeImage, updateProductStatus } from '../api/client'
 import { useAdmin } from '../context/AdminContext'
 import styles from './AdminProductEdit.module.css'
 
@@ -37,7 +37,7 @@ export default function AdminProductEdit() {
 
   useEffect(() => {
     if (!isAdmin) { navigate('/admin/login'); return }
-    fetchProduct(id).then(p => {
+    fetchAdminProduct(id, token).then(p => {
       if (!p) { navigate('/admin/products'); return }
       setProduct(p)
       setName(p.name ?? '')

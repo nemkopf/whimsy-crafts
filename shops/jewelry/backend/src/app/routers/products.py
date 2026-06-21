@@ -36,6 +36,14 @@ def get_all_products(category: str = Query(default=None)):
     return list_products(category=category, for_sale_only=False)
 
 
+@router.get("/admin/{product_id}", dependencies=[Depends(verify_admin)])
+def get_admin_product(product_id: str):
+    product = get_product(product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
+
+
 @router.get("/{product_id}")
 def get_single_product(product_id: str):
     product = get_product(product_id)
