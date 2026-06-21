@@ -119,6 +119,15 @@ export async function sendContactMessage({ product_id, product_name, customer_na
 /**
  * Set a product's status (e.g. "for sale", "sold").
  */
+export async function fetchAllProducts(token) {
+  const res = await fetch(`${BASE}/products/all`, {
+    headers: { 'X-Admin-Token': token },
+  })
+  if (res.status === 401) throw new Error('Unauthorized')
+  if (!res.ok) throw new Error(`Failed to load products (${res.status})`)
+  return res.json()
+}
+
 export async function updateProductStatus(id, status, token) {
   const res = await fetch(`${BASE}/products/${encodeURIComponent(id)}/status`, {
     method: 'PUT',

@@ -31,6 +31,11 @@ def get_products(category: str = Query(default=None)):
     return list_products(category=category)
 
 
+@router.get("/all", dependencies=[Depends(verify_admin)])
+def get_all_products(category: str = Query(default=None)):
+    return list_products(category=category, for_sale_only=False)
+
+
 @router.get("/{product_id}")
 def get_single_product(product_id: str):
     product = get_product(product_id)

@@ -38,11 +38,13 @@ def update_product_status(product_id: str, status: str):
     )
 
 
-def list_products(category: str = None):
-    filter_expr = Attr("status").eq("for sale")
+def list_products(category: str = None, for_sale_only: bool = True):
+    filter_expr = Attr("status").eq("for sale") if for_sale_only else None
     if category:
-        filter_expr = filter_expr & Attr("category").eq(category)
-    response = products_table.scan(FilterExpression=filter_expr)
+        cat_expr = Attr("category").eq(category)
+        filter_expr = (filter_expr & cat_expr) if filter_expr else cat_expr
+    kwargs = {"FilterExpression": filter_expr} if filter_expr else {}
+    response = products_table.scan(**kwargs)
     return response.get("Items", [])
 
 

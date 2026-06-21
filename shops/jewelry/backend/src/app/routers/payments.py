@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 from app.config import settings
 from app.db.dynamodb import create_order, get_order, update_order, update_product_status
-from app.email import send_order_notification
+from app.email import send_order_notification, send_customer_confirmation
 from app.secrets import get_stripe_secret_key, get_stripe_webhook_secret
 
 router = APIRouter()
@@ -94,8 +94,8 @@ def create_checkout_session(body: CheckoutRequest):
         shipping_options=[{"shipping_rate_data": shipping_rate}],
         success_url=f"{BASE_URL}/order/success?session_id={{CHECKOUT_SESSION_ID}}",
         cancel_url=f"{BASE_URL}/cart",
-        metadata={"order_id": order_id},
-        payment_intent_data={"metadata": {"order_id": order_id}},
+        metadata={"order_id": order_id, "shop": "jewelry"},
+        payment_intent_data={"metadata": {"order_id": order_id, "shop": "jewelry"}},
     )
     if body.customer_email:
         session_kwargs["customer_email"] = body.customer_email
@@ -155,6 +155,11 @@ async def stripe_webhook(
         metadata = getattr(session, "metadata", {}) or {}
         order_id = metadata.get("order_id") if isinstance(metadata, dict) \
                    else getattr(metadata, "order_id", None)
+        shop = metadata.get("shop") if isinstance(metadata, dict) \
+               else getattr(metadata, "shop", None)
+        if shop and shop != "jewelry":
+            print(f"[webhook] Skipping event for shop={shop!r} (this is jewelry)")
+            return {"status": "ok"}
 
         if order_id:
             stripe.api_key = get_stripe_secret_key()
@@ -219,5 +224,6 @@ async def stripe_webhook(
                         update_product_status(i["id"], "sold")
                         print(f"[order]   MARKED_SOLD: {i['id']}")
                 send_order_notification(order, stripe_line_items=stripe_line_items)
+                send_customer_confirmation(order)
 
     return {"status": "ok"}

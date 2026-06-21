@@ -161,6 +161,32 @@
 .inStock { color: #2e7d32 !important; font-weight: 600; }
 .noStock { color: #c62828 !important; font-weight: 600; }
 
+.soldRow { opacity: 0.6; }
+
+.statusForSale {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.statusSold {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #fdecea;
+  color: #c62828;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .editBtn {
   display: inline-block;
   padding: 0.3rem 0.9rem;
