@@ -13,7 +13,7 @@ function ProductCard({ product }) {
       <div className={styles.body}>
         <p className={styles.category}>{product.category}</p>
         <h3 className={styles.name}>{product.name}</h3>
-        <p className={styles.price}>${product.price}</p>
+        <p className={styles.price}>${Number(product.price).toFixed(2)}</p>
       </div>
     </Link>
   )

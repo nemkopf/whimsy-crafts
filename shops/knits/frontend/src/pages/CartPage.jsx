@@ -53,7 +53,7 @@ function CartPage() {
                 <div className={styles.itemDetails}>
                   <h3 className={styles.itemName}>{item.name}</h3>
                   <p className={styles.itemMeta}>{item.size} · {item.color}</p>
-                  <p className={styles.itemPrice}>${item.price}</p>
+                  <p className={styles.itemPrice}>${Number(item.price).toFixed(2)}</p>
                 </div>
                 <div className={styles.itemControls}>
                   <div className={styles.quantity}>

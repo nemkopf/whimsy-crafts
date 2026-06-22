@@ -267,7 +267,7 @@ function ProductPage() {
           <div className={styles.info}>
             <p className={styles.category}>{product.category}</p>
             <h1 className={styles.name}>{product.name}</h1>
-            <p className={styles.price}>${product.price}</p>
+            <p className={styles.price}>${Number(product.price).toFixed(2)}</p>
 
             <Description text={product.description} />
 

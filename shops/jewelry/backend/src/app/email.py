@@ -22,7 +22,7 @@ def send_order_notification(order: dict, stripe_line_items=None) -> None:
             f"<td style='padding:4px 8px'>{i.get('emoji','')} {i.get('name','')}</td>"
             f"<td style='padding:4px 8px'>{i.get('size','')} / {i.get('color','')}</td>"
             f"<td style='padding:4px 8px'>×{i.get('quantity',1)}</td>"
-            f"<td style='padding:4px 8px'>${i.get('price',0)}</td>"
+            f"<td style='padding:4px 8px'>${float(i.get('price',0)):.2f}</td>"
             f"</tr>"
             for i in items
         )
@@ -63,7 +63,7 @@ def send_order_notification(order: dict, stripe_line_items=None) -> None:
       </tr></thead>
       <tbody>{items_html}</tbody>
     </table>
-    <p style="margin-top:16px"><strong>Total charged: ${total}</strong></p>
+    <p style="margin-top:16px"><strong>Total charged: ${float(total):.2f}</strong></p>
     <p style="color:#888;font-size:12px">Whimsy Jewels · jewelry.whimsy-crafts.com</p>
     </body></html>
     """
@@ -73,7 +73,7 @@ def send_order_notification(order: dict, stripe_line_items=None) -> None:
             Source=FROM_ADDRESS,
             Destination={"ToAddresses": [settings.shop_email]},
             Message={
-                "Subject": {"Data": f"New jewelry order #{order_id[:8]} — ${total}"},
+                "Subject": {"Data": f"New jewelry order #{order_id[:8]} — ${float(total):.2f}"},
                 "Body": {"Html": {"Data": html}},
             },
         )
@@ -124,7 +124,7 @@ def send_customer_confirmation(order: dict) -> None:
       </tr></thead>
       <tbody>{items_html}</tbody>
     </table>
-    <p style="margin-top:16px"><strong>Total charged: ${total}</strong></p>
+    <p style="margin-top:16px"><strong>Total charged: ${float(total):.2f}</strong></p>
     <p>Questions? Reply to this email or visit <a href="https://jewelry.whimsy-crafts.com">jewelry.whimsy-crafts.com</a>.</p>
     <p style="color:#888;font-size:12px">Whimsy Jewels · jewelry.whimsy-crafts.com</p>
     </body></html>
