@@ -6,6 +6,8 @@ import styles from './AdminProductEdit.module.css'
 
 const CATEGORIES = ['socks', 'hats', 'sweaters', 'toys', 'accessories']
 
+const STATUSES = ['for sale', 'sold', 'sold on ebay']
+
 export default function AdminProductEdit() {
   const { id } = useParams()
   const { token, isAdmin } = useAdmin()
@@ -17,7 +19,6 @@ export default function AdminProductEdit() {
   const [saveState, setSaveState] = useState(null) // null | 'saved' | 'error'
   const [errorMsg, setErrorMsg] = useState('')
   const [status, setStatus] = useState('for sale')
-  const [statusUpdating, setStatusUpdating] = useState(false)
   const [imageUploading, setImageUploading] = useState(false)
   const [imageError, setImageError] = useState('')
   const [removingIndex, setRemovingIndex] = useState(null) // index being removed
@@ -110,21 +111,6 @@ export default function AdminProductEdit() {
     }
   }
 
-  // ── Status toggle ──────────────────────────────────────────────────────────
-
-  async function handleMarkForSale() {
-    setStatusUpdating(true)
-    try {
-      await updateProductStatus(id, 'for sale', token)
-      setStatus('for sale')
-    } catch (err) {
-      if (err.message === 'Unauthorized') navigate('/admin/login')
-      else setErrorMsg(err.message)
-    } finally {
-      setStatusUpdating(false)
-    }
-  }
-
   // ── Save ───────────────────────────────────────────────────────────────────
 
   async function handleSave(e) {
@@ -158,6 +144,7 @@ export default function AdminProductEdit() {
 
     try {
       await updateProduct(id, payload, token)
+      if (status !== savedStatus) await updateProductStatus(id, status, token)
       // Navigate back to the product list on success
       navigate('/admin/products')
     } catch (err) {
@@ -185,6 +172,7 @@ export default function AdminProductEdit() {
 
   const colors = colorsText.split('\n').map(s => s.trim()).filter(Boolean)
   const images = product?.images ?? []
+  const savedStatus = product?.status ?? 'for sale'
 
   return (
     <div className={styles.page}>
@@ -193,21 +181,11 @@ export default function AdminProductEdit() {
         <div className={styles.topbarLeft}>
           <Link to="/admin/products" className={styles.navLink}>← Products</Link>
           <span className={styles.breadcrumb}>{id}</span>
-          <span className={status === 'for sale' ? styles.statusForSale : styles.statusSold}>
-            {status}
+          <span className={savedStatus === 'for sale' ? styles.statusForSale : styles.statusSold}>
+            {savedStatus}
           </span>
         </div>
         <div className={styles.topbarRight}>
-          {status !== 'for sale' && (
-            <button
-              type="button"
-              className={styles.markForSaleBtn}
-              onClick={handleMarkForSale}
-              disabled={statusUpdating}
-            >
-              {statusUpdating ? 'Updating…' : 'Mark as For Sale'}
-            </button>
-          )}
           <Link to={`/product/${id}`} className={styles.viewLink} target="_blank" rel="noreferrer">
             View listing ↗
           </Link>
@@ -247,6 +225,12 @@ export default function AdminProductEdit() {
             <label className={styles.checkboxLabel}>
               <input type="checkbox" checked={inStock} onChange={e => setInStock(e.target.checked)} />
               In stock
+            </label>
+            <label className={styles.label}>
+              Status
+              <select className={styles.select} value={status} onChange={e => setStatus(e.target.value)}>
+                {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
             </label>
           </section>
 

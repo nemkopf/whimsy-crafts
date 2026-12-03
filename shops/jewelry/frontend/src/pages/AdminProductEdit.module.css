@@ -83,19 +83,6 @@
   letter-spacing: 0.04em;
 }
 
-.markForSaleBtn {
-  background: var(--color-gold);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 0.4rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.markForSaleBtn:hover:not(:disabled) { opacity: 0.85; }
-.markForSaleBtn:disabled { opacity: 0.6; cursor: default; }
 
 /* Content */
 .inner {
