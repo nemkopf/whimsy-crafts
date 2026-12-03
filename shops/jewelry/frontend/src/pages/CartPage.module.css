@@ -1,0 +1,239 @@
+.page {
+  padding: 3rem 2rem;
+}
+
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 2.4rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-plum-deep);
+  margin-bottom: 2.5rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 3rem;
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.item {
+  background: var(--color-white);
+  border-radius: var(--border-radius);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.itemEmoji {
+  font-size: 2.5rem;
+  background: var(--color-bg-section);
+  border-radius: 12px;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.itemThumb {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.itemDetails {
+  flex: 1;
+}
+
+.itemName {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  color: var(--color-plum-deep);
+  margin-bottom: 0.25rem;
+}
+
+.itemMeta {
+  font-size: 0.82rem;
+  color: var(--color-text-light);
+  margin-bottom: 0.35rem;
+}
+
+.itemPrice {
+  font-weight: 600;
+  color: var(--color-rose);
+}
+
+.itemControls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.2rem;
+}
+
+.qtyBtn {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  padding: 0.1rem 0.5rem;
+  color: var(--color-plum-deep);
+}
+
+.qtyBtn:hover { color: var(--color-accent); }
+
+.qtyValue {
+  font-weight: 600;
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+.removeBtn {
+  background: none;
+  border: none;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  text-decoration: underline;
+  padding: 0;
+}
+
+.removeBtn:hover { color: #e53e3e; }
+
+.summary {
+  background: var(--color-white);
+  border-radius: var(--border-radius);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-card);
+  position: sticky;
+  top: 5rem;
+}
+
+.summaryTitle {
+  font-size: 1.4rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-plum-deep);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-text);
+}
+
+.shipping { color: var(--color-text-light); font-size: 0.85rem; }
+.shippingFree { color: #2e7d32; font-size: 0.9rem; font-weight: 600; }
+
+.freeShippingNudge {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  margin: -0.25rem 0 0.75rem;
+  font-style: italic;
+}
+
+.checkoutError {
+  color: #c62828;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.total {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  margin-bottom: 1.5rem;
+}
+
+.checkoutBtn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--color-plum-deep);
+  color: var(--color-white);
+  border: none;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+  transition: background 0.2s ease;
+  font-family: 'Raleway', sans-serif;
+}
+
+.checkoutBtn:hover:not(:disabled) { background: var(--color-plum-mid); }
+.checkoutBtn:disabled { opacity: 0.65; cursor: default; }
+
+.continueLink {
+  display: block;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+  text-decoration: none;
+}
+
+.continueLink:hover { color: var(--color-accent); }
+
+.empty {
+  text-align: center;
+  padding: 6rem 2rem;
+}
+
+.emptyEmoji { font-size: 4rem; margin-bottom: 1.5rem; }
+
+.emptyTitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-style: italic;
+  color: var(--color-plum-deep);
+  margin-bottom: 0.75rem;
+}
+
+.emptyText { color: var(--color-text-light); margin-bottom: 2rem; }
+
+.shopLink {
+  display: inline-block;
+  padding: 0.75rem 2rem;
+  background: var(--color-plum-deep);
+  color: var(--color-white);
+  border-radius: 50px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.shopLink:hover { background: var(--color-plum-mid); }

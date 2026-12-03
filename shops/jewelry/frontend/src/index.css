@@ -1,0 +1,41 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Raleway:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-plum-deep:     #2c1a2e;
+  --color-plum-mid:      #6b3f72;
+  --color-accent:        #b8860b;     /* dark goldenrod */
+  --color-accent-hover:  #9a700a;
+  --color-rose:          #7a5c68;
+  --color-bg-warm:       #faf8f5;
+  --color-bg-section:    #f4f0f7;
+  --color-text:          #3a2a3e;
+  --color-text-light:    #9080a0;
+  --color-white:         #fff;
+  --color-border:        #e2d9ea;
+  --shadow-card:         0 4px 20px rgba(44, 26, 46, 0.09);
+  --shadow-card-hover:   0 8px 32px rgba(44, 26, 46, 0.18);
+  --border-radius:       16px;
+  --max-width:           1100px;
+}
+
+body {
+  font-family: 'Raleway', sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-bg-warm);
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+button {
+  cursor: pointer;
+  font-family: 'Raleway', sans-serif;
+}

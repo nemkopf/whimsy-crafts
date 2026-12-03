@@ -1,0 +1,31 @@
+.footer {
+  background: var(--color-plum-deep);
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  padding: 3rem 2rem;
+  margin-top: 4rem;
+}
+
+.inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  color: #e8d8a0;
+  margin-bottom: 0.4rem;
+}
+
+.tagline {
+  font-size: 0.9rem;
+  font-style: italic;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.copy {
+  font-size: 0.75rem;
+  opacity: 0.5;
+}

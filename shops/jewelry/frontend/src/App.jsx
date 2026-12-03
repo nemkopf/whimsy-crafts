@@ -1,0 +1,47 @@
+import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
+import { CartProvider } from './context/CartContext'
+import { AdminProvider } from './context/AdminContext'
+import Header from './components/Header'
+import Footer from './components/Footer'
+import HomePage from './pages/HomePage'
+import ProductPage from './pages/ProductPage'
+import CartPage from './pages/CartPage'
+import OrderSuccess from './pages/OrderSuccess'
+import AdminLogin from './pages/AdminLogin'
+import AdminProducts from './pages/AdminProducts'
+import AdminProductEdit from './pages/AdminProductEdit'
+
+function ShopLayout() {
+  return (
+    <>
+      <Header />
+      <Outlet />
+      <Footer />
+    </>
+  )
+}
+
+function App() {
+  return (
+    <AdminProvider>
+      <CartProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/admin/login"       element={<AdminLogin />} />
+            <Route path="/admin/products"    element={<AdminProducts />} />
+            <Route path="/admin/product/:id" element={<AdminProductEdit />} />
+
+            <Route element={<ShopLayout />}>
+              <Route path="/"            element={<HomePage />} />
+              <Route path="/product/:id" element={<ProductPage />} />
+              <Route path="/cart"        element={<CartPage />} />
+              <Route path="/order/success" element={<OrderSuccess />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </CartProvider>
+    </AdminProvider>
+  )
+}
+
+export default App

@@ -16,6 +16,7 @@ venv/
 # Lambda build artifacts
 **/backend/package/
 **/backend/function.zip
+**/backend/deploy.zip
 
 # Environment / secrets
 .env
@@ -34,6 +35,7 @@ venv/
 # Scraped eBay source data (large, not source code)
 shops/knits/ebay/
 shops/knits/missed_from_ebay/
+shops/jewelry/ebay/
 
 # Product images — stored in S3, not in git
 shops/knits/frontend/public/images/
