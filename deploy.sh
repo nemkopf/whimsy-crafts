@@ -31,7 +31,14 @@ case "$PART" in
     echo "$SHOP backend deployed"
     ;;
   frontend)
-    aws s3 sync "$DIST/" "s3://$BUCKET" --delete --exclude "images/*"
+    # 1) new hashed assets first, 2) then index.html, which points at them, 3) then remove old assets —
+    #    so a visitor never gets an index.html whose assets are missing.
+    # index.html is "no-cache" so browsers always check for a new version after a deploy;
+    # the assets/ files get new names on every build, so they can stay cached.
+    aws s3 sync "$DIST/" "s3://$BUCKET" --exclude "images/*" --exclude "index.html"
+    aws s3 cp "$DIST/index.html" "s3://$BUCKET/index.html" \
+      --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+    aws s3 sync "$DIST/" "s3://$BUCKET" --delete --exclude "images/*" --exclude "index.html"
     aws cloudfront create-invalidation --distribution-id "$CF_ID" --paths "/*" \
       --query 'Invalidation.Status' --output text
     echo "$SHOP frontend deployed"
