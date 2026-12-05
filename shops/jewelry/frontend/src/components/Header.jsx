@@ -7,6 +7,10 @@ export default function Header() {
 
   return (
     <header className={styles.header}>
+      {/* Keep in sync with SHIPPING_FLAT_CENTS / FREE_SHIPPING_CENTS in backend payments.py */}
+      <div className={styles.shippingBar}>
+        $6 flat-rate US shipping · <strong>Free shipping on orders $75+</strong>
+      </div>
       <div className={styles.inner}>
         <Link to="/" className={styles.logo}>
           <span className={styles.logoGem}>💎</span>

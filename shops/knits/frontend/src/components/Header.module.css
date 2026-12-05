@@ -73,3 +73,15 @@
   align-items: center;
   justify-content: center;
 }
+
+.shippingBar {
+  background: var(--color-brown-dark);
+  color: #fff;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  padding: 0.4rem 1rem;
+  line-height: 1.4;
+}
+
+.shippingBar strong { font-weight: 700; }
