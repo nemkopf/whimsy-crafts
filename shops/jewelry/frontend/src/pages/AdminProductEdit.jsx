@@ -1,15 +1,18 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import { fetchAdminProduct, updateProduct, uploadImage, removeImage, updateProductStatus } from '../api/client'
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
+import { fetchAdminProduct, createProduct, updateProduct, uploadImage, removeImage, updateProductStatus } from '../api/client'
 import { useAdmin } from '../context/AdminContext'
 import styles from './AdminProductEdit.module.css'
 
 const CATEGORIES = ['bracelet', 'earrings', 'necklace', 'ring', 'accessories']
 
-const STATUSES = ['for sale', 'sold', 'sold on ebay']
+const STATUSES = ['for sale', 'draft', 'sold', 'sold on ebay']
 
 export default function AdminProductEdit() {
   const { id } = useParams()
+  const location = useLocation()
+  // /admin/product/new — nothing exists in the database until the admin clicks Create
+  const isNew = id === 'new'
   const { token, isAdmin } = useAdmin()
   const navigate = useNavigate()
 
@@ -23,6 +26,7 @@ export default function AdminProductEdit() {
   const [imageError, setImageError] = useState('')
   const [removingIndex, setRemovingIndex] = useState(null)
   const fileInputRef = useRef(null)
+  const [pendingFiles, setPendingFiles] = useState([]) // new product: [{file, url}] uploaded on Create
 
   const [name, setName] = useState('')
   const [category, setCategory] = useState('bracelet')
@@ -37,7 +41,14 @@ export default function AdminProductEdit() {
 
   useEffect(() => {
     if (!isAdmin) { navigate('/admin/login'); return }
-    fetchAdminProduct(id, token).then(p => {
+    setPendingFiles([])
+    const carriedError = location.state?.error ?? ''
+    setErrorMsg(carriedError)
+    setSaveState(carriedError ? 'error' : null)
+    const load = isNew
+      ? Promise.resolve({ ...(location.state?.clone ?? {}), images: [], status: 'draft' })
+      : fetchAdminProduct(id, token)
+    load.then(p => {
       if (!p) { navigate('/admin/products'); return }
       setProduct(p)
       setName(p.name ?? '')
@@ -65,6 +76,10 @@ export default function AdminProductEdit() {
     if (!fileInputRef.current) return
     fileInputRef.current.value = ''
     if (!file) return
+    if (isNew) {
+      setPendingFiles(f => [...f, { file, url: URL.createObjectURL(file) }])
+      return
+    }
     setImageUploading(true)
     setImageError('')
     try {
@@ -83,8 +98,13 @@ export default function AdminProductEdit() {
     setRemovingIndex(index)
     setImageError('')
     try {
-      const result = await removeImage(id, index, token)
-      setProduct(p => ({ ...p, images: result.images }))
+      if (isNew) {
+        URL.revokeObjectURL(pendingFiles[index].url)
+        setPendingFiles(f => f.filter((_, i) => i !== index))
+      } else {
+        const result = await removeImage(id, index, token)
+        setProduct(p => ({ ...p, images: result.images }))
+      }
       setColorImages(ci => {
         const updated = {}
         for (const [color, idx] of Object.entries(ci)) {
@@ -98,6 +118,25 @@ export default function AdminProductEdit() {
       setImageError(err.message)
     } finally {
       setRemovingIndex(null)
+    }
+  }
+
+  // Create the product (as a hidden draft), upload the queued photos, then apply the chosen status.
+  // Returns false if it had to stop part-way (the product then exists and is reopened for editing).
+  async function createNew(payload) {
+    const created = await createProduct({ ...payload, images: [] }, token)
+    try {
+      for (const { file } of pendingFiles) await uploadImage(created.id, file, token)
+      if (status !== 'draft') await updateProductStatus(created.id, status, token)
+      return true
+    } catch (err) {
+      if (err.message === 'Unauthorized') throw err
+      // Reopen as a normal edit so pressing Save again can't create a duplicate
+      navigate(`/admin/product/${created.id}`, {
+        replace: true,
+        state: { error: `${created.id} was created as a draft, but: ${err.message}` },
+      })
+      return false
     }
   }
 
@@ -130,8 +169,12 @@ export default function AdminProductEdit() {
     }
 
     try {
-      await updateProduct(id, payload, token)
-      if (status !== savedStatus) await updateProductStatus(id, status, token)
+      if (isNew) {
+        if (!(await createNew(payload))) return
+      } else {
+        await updateProduct(id, payload, token)
+        if (status !== savedStatus) await updateProductStatus(id, status, token)
+      }
       navigate('/admin/products')
     } catch (err) {
       if (err.message === 'Unauthorized') {
@@ -151,7 +194,7 @@ export default function AdminProductEdit() {
   }
 
   const colors = colorsText.split('\n').map(s => s.trim()).filter(Boolean)
-  const images = product?.images ?? []
+  const images = isNew ? pendingFiles.map(f => f.url) : (product?.images ?? [])
   const savedStatus = product?.status ?? 'for sale'
 
   return (
@@ -159,20 +202,24 @@ export default function AdminProductEdit() {
       <div className={styles.topbar}>
         <div className={styles.topbarLeft}>
           <Link to="/admin/products" className={styles.navLink}>← Products</Link>
-          <span className={styles.breadcrumb}>{id}</span>
-          <span className={savedStatus === 'for sale' ? styles.statusForSale : styles.statusSold}>
-            {savedStatus}
-          </span>
+          <span className={styles.breadcrumb}>{isNew ? 'New product' : id}</span>
+          {!isNew && (
+            <span className={savedStatus === 'for sale' ? styles.statusForSale : styles.statusSold}>
+              {savedStatus}
+            </span>
+          )}
         </div>
         <div className={styles.topbarRight}>
-          <Link to={`/product/${id}`} className={styles.viewLink} target="_blank" rel="noreferrer">
-            View listing ↗
-          </Link>
+          {!isNew && (
+            <Link to={`/product/${id}`} className={styles.viewLink} target="_blank" rel="noreferrer">
+              View listing ↗
+            </Link>
+          )}
         </div>
       </div>
 
       <div className={styles.inner}>
-        <h1 className={styles.pageTitle}>{name || id}</h1>
+        <h1 className={styles.pageTitle}>{name || (isNew ? 'New product' : id)}</h1>
 
         <form onSubmit={handleSave} className={styles.form}>
 
@@ -357,7 +404,7 @@ export default function AdminProductEdit() {
             <div className={styles.saveActions}>
               <Link to="/admin/products" className={styles.cancelBtn}>Cancel</Link>
               <button type="submit" className={styles.saveBtn} disabled={saving}>
-                {saving ? 'Saving…' : 'Save changes'}
+                {saving ? 'Saving…' : isNew ? 'Create product' : 'Save changes'}
               </button>
             </div>
           </div>

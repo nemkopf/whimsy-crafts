@@ -1,9 +1,16 @@
+from botocore.exceptions import ClientError
 from fastapi import APIRouter, HTTPException, Query, Depends
 
 from app.auth import verify_admin
-from app.db.dynamodb import get_product, list_products, update_product, update_product_status
+from app.db.dynamodb import (
+    create_product, get_product, list_products, next_product_id,
+    update_product, update_product_status,
+)
 
 router = APIRouter()
+
+ID_PREFIX = "jew_"
+STATUSES = {"for sale", "sold", "sold on ebay", "draft"}
 
 
 class ProductUpdate:
@@ -29,6 +36,19 @@ class ProductUpdate(BaseModel):
 @router.get("/")
 def get_products(category: str = Query(default=None)):
     return list_products(category=category)
+
+
+@router.post("/", dependencies=[Depends(verify_admin)])
+def create_new_product(body: ProductUpdate):
+    """Create a product as a hidden draft; the admin publishes it by setting status to 'for sale'."""
+    for _ in range(3):  # retry if two creates race for the same id
+        product_id = next_product_id(ID_PREFIX)
+        try:
+            return create_product({**body.model_dump(), "id": product_id, "status": "draft"})
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                raise
+    raise HTTPException(status_code=409, detail="Could not allocate a product id, try again")
 
 
 @router.get("/all", dependencies=[Depends(verify_admin)])
@@ -60,9 +80,8 @@ class StatusUpdate(BaseModel):
 def update_single_product_status(product_id: str, body: StatusUpdate):
     if get_product(product_id) is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    allowed = {"for sale", "sold", "sold on ebay"}
-    if body.status not in allowed:
-        raise HTTPException(status_code=400, detail=f"status must be one of: {allowed}")
+    if body.status not in STATUSES:
+        raise HTTPException(status_code=400, detail=f"status must be one of: {STATUSES}")
     update_product_status(product_id, body.status)
     return {"id": product_id, "status": body.status}
 

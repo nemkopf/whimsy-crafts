@@ -29,6 +29,32 @@ def update_product(product_id: str, data: dict) -> dict:
     return {**data, "id": product_id}
 
 
+def next_product_id(prefix: str) -> str:
+    """Next id after the highest existing <prefix>NNN, e.g. prod_072 -> prod_073."""
+    nums = []
+    kwargs = {"ProjectionExpression": "id"}
+    while True:
+        response = products_table.scan(**kwargs)
+        for item in response.get("Items", []):
+            suffix = item["id"][len(prefix):]
+            if item["id"].startswith(prefix) and suffix.isdigit():
+                nums.append(int(suffix))
+        if "LastEvaluatedKey" not in response:
+            break
+        kwargs["ExclusiveStartKey"] = response["LastEvaluatedKey"]
+    return f"{prefix}{max(nums, default=0) + 1:03d}"
+
+
+def create_product(item: dict) -> dict:
+    """Insert a new product; fails if the id already exists."""
+    from decimal import Decimal
+    products_table.put_item(
+        Item={**item, "price": Decimal(str(item.get("price", 0)))},
+        ConditionExpression="attribute_not_exists(id)",
+    )
+    return item
+
+
 def update_product_status(product_id: str, status: str):
     products_table.update_item(
         Key={"id": product_id},

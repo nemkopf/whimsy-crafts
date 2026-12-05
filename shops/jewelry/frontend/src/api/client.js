@@ -33,6 +33,23 @@ export async function createCheckoutSession(items, customerEmail = '') {
   return res.json()
 }
 
+/**
+ * Create a new product as a hidden draft. Returns the saved product (with its new id).
+ */
+export async function createProduct(data, token) {
+  const res = await fetch(`${BASE}/products/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Admin-Token': token,
+    },
+    body: JSON.stringify(data),
+  })
+  if (res.status === 401) throw new Error('Unauthorized')
+  if (!res.ok) throw new Error(`Create failed (${res.status})`)
+  return res.json()
+}
+
 export async function updateProduct(id, data, token) {
   const res = await fetch(`${BASE}/products/${encodeURIComponent(id)}`, {
     method: 'PUT',
