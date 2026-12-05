@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from mangum import Mangum
 
 from app.config import settings
-from app.routers import products, orders, payments, admin, contact
+from app.routers import products, orders, payments, admin, contact, events
 
 app = FastAPI(title="Whimsy Jewels API")
 
@@ -23,6 +23,7 @@ app.include_router(orders.router,   prefix="/orders",   tags=["orders"])
 app.include_router(payments.router, prefix="/payments", tags=["payments"])
 app.include_router(admin.router,    prefix="/admin",    tags=["admin"])
 app.include_router(contact.router,  prefix="/contact",  tags=["contact"])
+app.include_router(events.router,   prefix="/events",   tags=["events"])
 
 
 @app.get("/health")

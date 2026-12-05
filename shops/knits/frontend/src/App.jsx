@@ -1,4 +1,6 @@
-import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom'
+import { trackPageView } from './analytics'
 import { CartProvider } from './context/CartContext'
 import { AdminProvider } from './context/AdminContext'
 import Header from './components/Header'
@@ -13,6 +15,9 @@ import AdminProductEdit from './pages/AdminProductEdit'
 
 /** Layout wrapper for the public shop (adds header + footer). */
 function ShopLayout() {
+  const location = useLocation()
+  useEffect(() => { trackPageView() }, [location])
+
   return (
     <>
       <Header />

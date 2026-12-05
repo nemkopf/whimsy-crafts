@@ -1,4 +1,5 @@
 import { createContext, useContext, useReducer } from 'react'
+import { track } from '../analytics'
 
 const CartContext = createContext()
 
@@ -36,8 +37,14 @@ export function CartProvider({ children }) {
   const [cart, dispatch] = useReducer(cartReducer, [])
 
   const addItem = (item) => dispatch({ type: 'ADD_ITEM', item })
-  const removeItem = (index) => dispatch({ type: 'REMOVE_ITEM', index })
-  const updateQuantity = (index, quantity) => dispatch({ type: 'UPDATE_QUANTITY', index, quantity })
+  const removeItem = (index) => {
+    track('remove_from_cart', { id: cart[index]?.id, name: cart[index]?.name })
+    dispatch({ type: 'REMOVE_ITEM', index })
+  }
+  const updateQuantity = (index, quantity) => {
+    track('change_quantity', { id: cart[index]?.id, from: cart[index]?.quantity, to: quantity })
+    dispatch({ type: 'UPDATE_QUANTITY', index, quantity })
+  }
   const clearCart = () => dispatch({ type: 'CLEAR_CART' })
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)

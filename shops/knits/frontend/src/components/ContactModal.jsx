@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { sendContactMessage } from '../api/client'
+import { track } from '../analytics'
 import styles from './ContactModal.module.css'
 
 export default function ContactModal({ product, onClose }) {
@@ -30,7 +31,9 @@ export default function ContactModal({ product, onClose }) {
         message,
       })
       setSent(true)
+      track('contact_sent')
     } catch (err) {
+      track('contact_failed', { error: String(err.message) })
       setError(err.message || 'Something went wrong. Please try again.')
     } finally {
       setLoading(false)

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { createCheckoutSession } from '../api/client'
+import { track } from '../analytics'
 import styles from './CartPage.module.css'
 
 function CartPage() {
@@ -16,10 +17,16 @@ function CartPage() {
   async function handleCheckout() {
     setCheckoutLoading(true)
     setCheckoutError('')
+    track('checkout_start', {
+      items: cart.map(i => ({ id: i.id, qty: i.quantity, price: Number(i.price) })),
+      subtotal: totalPrice,
+      shipping: shippingCost,
+    })
     try {
       const { url } = await createCheckoutSession(cart)
       window.location.href = url
     } catch (err) {
+      track('checkout_failed', { error: String(err.message) })
       setCheckoutError(err.message)
       setCheckoutLoading(false)
     }

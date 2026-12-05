@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { track } from '../analytics'
 import styles from './OrderSuccess.module.css'
 
 export default function OrderSuccess() {
@@ -8,6 +9,7 @@ export default function OrderSuccess() {
 
   // Clear the cart once on mount (payment completed)
   useEffect(() => {
+    track('order_complete')
     clearCart()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 

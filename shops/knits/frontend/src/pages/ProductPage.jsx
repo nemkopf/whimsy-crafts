@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { fetchProduct } from '../api/client'
+import { track } from '../analytics'
 import { useCart } from '../context/CartContext'
 import { useAdmin } from '../context/AdminContext'
 import ContactModal from '../components/ContactModal'
@@ -34,6 +35,7 @@ function ZoomableImage({ src, alt }) {
       const prev = transformRef.current
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18
       const newScale = Math.max(1, Math.min(7, prev.scale * factor))
+      if (prev.scale === 1 && newScale > 1) track('photo_zoom')
       const ratio = newScale / prev.scale
       const newX = newScale === 1 ? 0 : mx - ratio * (mx - prev.x)
       const newY = newScale === 1 ? 0 : my - ratio * (my - prev.y)
@@ -165,6 +167,7 @@ function ProductPage() {
     fetchProduct(id)
       .then(data => {
         setProduct(data)
+        track('product_view', { id: data.id, name: data.name, category: data.category, price: Number(data.price), photos: data.images?.length ?? 0 })
         setSelectedSize(data.sizes?.[0] ?? null)
         // Only pre-select color when there is exactly one option;
         // if multiple options exist the user must choose consciously
@@ -173,12 +176,14 @@ function ProductPage() {
       .catch(err => {
         console.error(err)
         setError(err.message)
+        track('product_load_failed', { id, error: String(err.message) })
       })
       .finally(() => setLoading(false))
   }, [id])
 
   function handleColorSelect(color) {
     setSelectedColor(color)
+    track('select_color', { id: product?.id, color })
     // Switch to the mapped gallery photo for this color (if one is defined)
     const mapped = product?.color_images?.[color]
     if (mapped !== undefined) setActiveImage(mapped)
@@ -195,6 +200,7 @@ function ProductPage() {
       size: selectedSize,
       color: selectedColor ?? '',
     })
+    track('add_to_cart', { id: product.id, name: product.name, price: Number(product.price), size: selectedSize, color: selectedColor ?? '' })
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)
   }

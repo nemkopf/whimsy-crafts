@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import ProductCard from '../components/ProductCard'
 import { fetchProducts } from '../api/client'
+import { track } from '../analytics'
 import styles from './HomePage.module.css'
 
 // Products that should appear first, in this order
@@ -37,14 +38,29 @@ function HomePage() {
       })
       .catch(err => {
         console.error(err)
+        track('products_load_failed', { error: String(err.message) })
         setError('Couldn\'t load products. Please try again later.')
       })
       .finally(() => setLoading(false))
   }, [])
 
+  function handleCategory(cat) {
+    setActiveCategory(cat)
+    track('category_select', { category: cat })
+  }
+
   const filtered = products
     .filter(p => activeCategory === 'All' || p.category === activeCategory.toLowerCase())
     .filter(p => !search.trim() || p.name.toLowerCase().includes(search.trim().toLowerCase()))
+
+  // Record a search once the visitor stops typing, with how many items it found
+  const resultCount = filtered.length
+  useEffect(() => {
+    const query = search.trim()
+    if (!query) return
+    const t = setTimeout(() => track('search', { query, results: resultCount, category: activeCategory }), 1200)
+    return () => clearTimeout(t)
+  }, [search, activeCategory, resultCount])
 
   return (
     <div className={styles.page}>
@@ -84,7 +100,7 @@ function HomePage() {
                 <button
                   key={cat}
                   className={`${styles.filter} ${activeCategory === cat ? styles.filterActive : ''}`}
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => handleCategory(cat)}
                 >
                   {cat}
                 </button>
