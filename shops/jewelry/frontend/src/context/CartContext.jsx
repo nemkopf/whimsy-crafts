@@ -1,7 +1,19 @@
-import { createContext, useContext, useReducer } from 'react'
+import { createContext, useContext, useEffect, useReducer } from 'react'
 import { track } from '../analytics'
 
 const CartContext = createContext()
+
+// The cart is kept in the browser so it survives a reload and a trip to Stripe checkout and back
+const STORAGE_KEY = 'wc_cart_jewelry'
+
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    return Array.isArray(saved) ? saved.filter(i => i && i.id && i.quantity > 0) : []
+  } catch {
+    return []
+  }
+}
 
 function cartReducer(state, action) {
   switch (action.type) {
@@ -34,7 +46,11 @@ function cartReducer(state, action) {
 }
 
 export function CartProvider({ children }) {
-  const [cart, dispatch] = useReducer(cartReducer, [])
+  const [cart, dispatch] = useReducer(cartReducer, undefined, loadCart)
+
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)) } catch { /* private mode / storage full */ }
+  }, [cart])
 
   const addItem = (item) => dispatch({ type: 'ADD_ITEM', item })
   const removeItem = (index) => {

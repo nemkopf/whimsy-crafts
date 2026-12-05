@@ -31,4 +31,12 @@ def health():
     return {"status": "ok"}
 
 
-handler = Mangum(app)
+_mangum = Mangum(app)
+
+
+def handler(event, context):
+    # Keep-warm ping from EventBridge Scheduler every 5 minutes, so visitors don't wait
+    # ~2.5 s for a cold start. Answer it without touching FastAPI.
+    if isinstance(event, dict) and event.get("warmup"):
+        return {"warm": True}
+    return _mangum(event, context)

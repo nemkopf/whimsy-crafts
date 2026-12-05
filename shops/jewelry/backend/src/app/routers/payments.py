@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Header, Request
 from pydantic import BaseModel
 
 from app.config import settings
-from app.db.dynamodb import create_order, get_order, update_order, update_product_status
+from app.db.dynamodb import create_order, get_order, get_product, update_order, update_product_status
 from app.email import send_order_notification, send_customer_confirmation
 from app.secrets import get_stripe_secret_key, get_stripe_webhook_secret
 
@@ -45,6 +45,18 @@ def create_checkout_session(body: CheckoutRequest):
 
     if not body.items:
         raise HTTPException(status_code=400, detail="Cart is empty.")
+
+    # Price and availability come from the database, never from the browser: items are
+    # one of a kind, and a cart saved in the browser may hold something that has since sold.
+    for item in body.items:
+        product = get_product(item.id)
+        if product is None or product.get("status") != "for sale":
+            raise HTTPException(
+                status_code=409,
+                detail=f'Sorry — "{item.name}" is no longer available. Please remove it from your cart.',
+            )
+        item.name = product["name"]
+        item.price = float(product["price"])
 
     order_id = str(uuid.uuid4())
     subtotal_cents = sum(
