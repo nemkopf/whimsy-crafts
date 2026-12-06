@@ -15,6 +15,8 @@ class Settings(BaseSettings):
 
     # Email
     shop_email: str = "hello@whimsy-crafts.com"
+    # Extra new-order recipients, comma-separated (Lambda env NOTIFY_EMAILS; kept out of the repo)
+    notify_emails: str = ""
 
     # Environment
     environment: str = "dev"

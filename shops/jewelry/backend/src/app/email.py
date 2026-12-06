@@ -7,6 +7,12 @@ _ses = boto3.client("ses", region_name=settings.aws_region)
 FROM_ADDRESS = "Whimsy Jewels Orders <orders@whimsy-crafts.com>"
 
 
+def _owner_recipients() -> list[str]:
+    """The shop mailbox plus any extra addresses from NOTIFY_EMAILS, without duplicates."""
+    extra = [a.strip() for a in settings.notify_emails.split(",") if a.strip()]
+    return list(dict.fromkeys([settings.shop_email, *extra]))
+
+
 def send_order_notification(order: dict, stripe_line_items=None) -> None:
     """Send a new-order notification to the shop owner."""
     order_id = order.get("order_id", "—")
@@ -71,7 +77,7 @@ def send_order_notification(order: dict, stripe_line_items=None) -> None:
     try:
         _ses.send_email(
             Source=FROM_ADDRESS,
-            Destination={"ToAddresses": [settings.shop_email]},
+            Destination={"ToAddresses": _owner_recipients()},
             Message={
                 "Subject": {"Data": f"New jewelry order #{order_id[:8]} — ${float(total):.2f}"},
                 "Body": {"Html": {"Data": html}},
