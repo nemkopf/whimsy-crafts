@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import ProductCard from '../components/ProductCard'
 import { fetchProducts } from '../api/client'
 import { track } from '../analytics'
+import { matchesSearch } from '../search'
 import styles from './HomePage.module.css'
 
 // Products that should appear first, in this order
@@ -44,6 +45,12 @@ function HomePage() {
       .finally(() => setLoading(false))
   }, [])
 
+  // A new search looks across every category; picking a category afterwards narrows the results
+  function handleSearch(value) {
+    if (value.trim() && !search.trim()) setActiveCategory('All')
+    setSearch(value)
+  }
+
   function handleCategory(cat) {
     setActiveCategory(cat)
     track('category_select', { category: cat })
@@ -51,7 +58,7 @@ function HomePage() {
 
   const filtered = products
     .filter(p => activeCategory === 'All' || p.category === activeCategory.toLowerCase())
-    .filter(p => !search.trim() || p.name.toLowerCase().includes(search.trim().toLowerCase()))
+    .filter(p => matchesSearch(p, search))
 
   // Record a search once the visitor stops typing, with how many items it found
   const resultCount = filtered.length
@@ -88,7 +95,7 @@ function HomePage() {
                 type="search"
                 placeholder="Search products…"
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={e => handleSearch(e.target.value)}
               />
               {search && (
                 <button className={styles.searchClear} onClick={() => setSearch('')}>✕</button>
