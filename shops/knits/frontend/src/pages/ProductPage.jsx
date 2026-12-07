@@ -8,12 +8,15 @@ import ContactModal from '../components/ContactModal'
 import styles from './ProductPage.module.css'
 
 // ── Zoomable image: scroll to zoom, drag to pan, double-click to reset ──
+const CLICK_ZOOM = 2.5
+
 function ZoomableImage({ src, alt }) {
   const containerRef = useRef(null)
   const transformRef = useRef({ scale: 1, x: 0, y: 0 })
   const [transform, setTransform] = useState({ scale: 1, x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
   const dragOrigin = useRef({ x: 0, y: 0 })
+  const pressOrigin = useRef({ x: 0, y: 0 })
 
   // Reset when photo changes
   useEffect(() => {
@@ -35,7 +38,7 @@ function ZoomableImage({ src, alt }) {
       const prev = transformRef.current
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18
       const newScale = Math.max(1, Math.min(7, prev.scale * factor))
-      if (prev.scale === 1 && newScale > 1) track('photo_zoom')
+      if (prev.scale === 1 && newScale > 1) track('photo_zoom', { by: 'wheel' })
       const ratio = newScale / prev.scale
       const newX = newScale === 1 ? 0 : mx - ratio * (mx - prev.x)
       const newY = newScale === 1 ? 0 : my - ratio * (my - prev.y)
@@ -48,6 +51,7 @@ function ZoomableImage({ src, alt }) {
   }, [])
 
   function onMouseDown(e) {
+    pressOrigin.current = { x: e.clientX, y: e.clientY }
     if (transformRef.current.scale <= 1) return
     e.preventDefault()
     setIsDragging(true)
@@ -70,8 +74,19 @@ function ZoomableImage({ src, alt }) {
 
   function onMouseUp() { setIsDragging(false) }
 
-  function onDoubleClick() {
-    const t = { scale: 1, x: 0, y: 0 }
+  // Click (or tap) zooms in on that spot; clicking a zoomed photo zooms back out.
+  // A press that moved is a drag to pan, not a click.
+  function onClick(e) {
+    const moved = Math.hypot(e.clientX - pressOrigin.current.x, e.clientY - pressOrigin.current.y)
+    if (moved > 5) return
+    let t = { scale: 1, x: 0, y: 0 }
+    if (transformRef.current.scale <= 1) {
+      const rect = containerRef.current.getBoundingClientRect()
+      const mx = e.clientX - rect.left
+      const my = e.clientY - rect.top
+      t = { scale: CLICK_ZOOM, x: mx - CLICK_ZOOM * mx, y: my - CLICK_ZOOM * my }
+      track('photo_zoom', { by: 'click' })
+    }
     transformRef.current = t
     setTransform(t)
     setIsDragging(false)
@@ -87,8 +102,8 @@ function ZoomableImage({ src, alt }) {
       onMouseMove={onMouseMove}
       onMouseUp={onMouseUp}
       onMouseLeave={onMouseUp}
-      onDoubleClick={onDoubleClick}
-      style={{ cursor: isZoomed ? (isDragging ? 'grabbing' : 'grab') : 'zoom-in' }}
+      onClick={onClick}
+      style={{ cursor: isZoomed ? (isDragging ? 'grabbing' : 'zoom-out') : 'zoom-in' }}
     >
       <img
         src={src}
@@ -103,9 +118,9 @@ function ZoomableImage({ src, alt }) {
           pointerEvents: 'none',
         }}
       />
-      {!isZoomed && (
-        <span className={styles.zoomHint}>scroll to zoom</span>
-      )}
+      <span className={styles.zoomHint}>
+        {isZoomed ? 'click to zoom out · drag to move' : 'click or scroll to zoom'}
+      </span>
     </div>
   )
 }
