@@ -6,7 +6,7 @@ import { matchesSearch } from '../search'
 import styles from './HomePage.module.css'
 
 // Products that should appear first, in this order
-const PINNED = ['prod_038', 'prod_003', 'prod_067']
+const PINNED = ['prod_073', 'prod_038', 'prod_003', 'prod_067']
 
 function sortProducts(list) {
   return [...list].sort((a, b) => {
