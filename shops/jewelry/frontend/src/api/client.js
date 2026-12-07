@@ -1,3 +1,4 @@
+import { shrinkImage, MAX_UPLOAD_BYTES } from '../imageResize'
 const BASE = import.meta.env.VITE_API_URL
 
 export async function fetchProducts() {
@@ -65,24 +66,34 @@ export async function updateProduct(id, data, token) {
 }
 
 export async function uploadImage(productId, file, token) {
+  const photo = await shrinkImage(file)
+  if (photo.size > MAX_UPLOAD_BYTES) {
+    throw new Error(`"${file.name}" is too large to upload (${(photo.size / 1048576).toFixed(1)} MB). Try a JPEG or PNG version.`)
+  }
   const data = await new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onload = () => resolve(reader.result.split(',')[1])
+    reader.onload = () => resolve(reader.result.split(',')[1]) // strip data-URI prefix
     reader.onerror = reject
-    reader.readAsDataURL(file)
+    reader.readAsDataURL(photo)
   })
-  const res = await fetch(`${BASE}/admin/images/${encodeURIComponent(productId)}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Admin-Token': token,
-    },
-    body: JSON.stringify({ content_type: file.type || 'image/jpeg', data }),
-  })
+  let res
+  try {
+    res = await fetch(`${BASE}/admin/images/${encodeURIComponent(productId)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Token': token,
+      },
+      body: JSON.stringify({ content_type: photo.type || 'image/jpeg', data }),
+    })
+  } catch {
+    // The browser reports oversized or dropped requests only as a bare "Failed to fetch"
+    throw new Error(`Upload of "${file.name}" failed — check the connection and try again.`)
+  }
   if (res.status === 401) throw new Error('Unauthorized')
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    throw new Error(body.detail || `Upload failed (${res.status})`)
+    throw new Error(body.detail || `Upload of "${file.name}" failed (${res.status})`)
   }
   return res.json()
 }

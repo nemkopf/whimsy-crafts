@@ -23,6 +23,7 @@ export default function AdminProductEdit() {
   const [errorMsg, setErrorMsg] = useState('')
   const [status, setStatus] = useState('for sale')
   const [imageUploading, setImageUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState('') // e.g. "2 of 5"
   const [imageError, setImageError] = useState('')
   const [removingIndex, setRemovingIndex] = useState(null) // index being removed
   const fileInputRef = useRef(null)
@@ -81,24 +82,28 @@ export default function AdminProductEdit() {
   // ── Image management ───────────────────────────────────────────────────────
 
   async function handleUpload(e) {
-    const file = e.target.files?.[0]
+    const files = [...(e.target.files ?? [])]
     if (!fileInputRef.current) return
-    fileInputRef.current.value = ''   // reset so same file can be re-picked
-    if (!file) return
+    fileInputRef.current.value = ''   // reset so the same files can be re-picked
+    if (!files.length) return
     if (isNew) {
-      setPendingFiles(f => [...f, { file, url: URL.createObjectURL(file) }])
+      setPendingFiles(f => [...f, ...files.map(file => ({ file, url: URL.createObjectURL(file) }))])
       return
     }
     setImageUploading(true)
     setImageError('')
     try {
-      const result = await uploadImage(id, file, token)
-      setProduct(p => ({ ...p, images: result.images }))
+      for (const [i, file] of files.entries()) {
+        setUploadProgress(files.length > 1 ? `${i + 1} of ${files.length}` : '')
+        const result = await uploadImage(id, file, token)
+        setProduct(p => ({ ...p, images: result.images }))
+      }
     } catch (err) {
       if (err.message === 'Unauthorized') { navigate('/admin/login'); return }
       setImageError(err.message)
     } finally {
       setImageUploading(false)
+      setUploadProgress('')
     }
   }
 
@@ -427,6 +432,7 @@ export default function AdminProductEdit() {
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              multiple
               style={{ display: 'none' }}
               onChange={handleUpload}
             />
@@ -436,9 +442,9 @@ export default function AdminProductEdit() {
               onClick={() => fileInputRef.current?.click()}
               disabled={imageUploading}
             >
-              {imageUploading ? 'Uploading…' : '+ Add photo'}
+              {imageUploading ? `Uploading${uploadProgress ? ' ' + uploadProgress : ''}…` : '+ Add photos'}
             </button>
-            <p className={styles.hint}>JPEG, PNG or WebP · max 8 MB per photo</p>
+            <p className={styles.hint}>JPEG, PNG or WebP · select several at once · large photos are resized automatically</p>
           </section>
 
           {/* ── Save bar ────────────────────────────────────────────────── */}
