@@ -116,7 +116,23 @@ function describe(el) {
   }
 }
 
+// The family tag is stored per site, so a tagged browser passes it along on links
+// to our other sites (landing <-> shops).
+function carryFamilyTag(e) {
+  if (!family) return
+  const link = e.target.closest?.('a[href]')
+  if (!link) return
+  const url = new URL(link.href, location.href)
+  if (url.hostname === location.hostname || !/(^|\.)whimsy-crafts\.com$/.test(url.hostname)) return
+  url.searchParams.set('family', '1')
+  link.href = url.toString()
+}
+
 function setUpClicks() {
+  // Capture phase, so the link is rewritten before the browser follows it
+  document.addEventListener('click', e => safe(() => carryFamilyTag(e)), true)
+  document.addEventListener('auxclick', e => safe(() => carryFamilyTag(e)), true)
+
   let last = { el: null, at: 0, count: 0 }
   document.addEventListener('click', e => safe(() => {
     const el = e.target.closest('a, button, [role="button"], input, select, textarea, label, img, summary') ?? e.target
@@ -245,6 +261,12 @@ export function initAnalytics() {
     if (params.get('family') === '1') markFamilyDevice()
     if (params.get('family') === '0') safe(() => localStorage.removeItem(FAMILY_KEY))
     family = safe(() => localStorage.getItem(FAMILY_KEY) === '1') ?? false
+    if (params.has('family')) {
+      // Drop it from the address bar so a shared link can't tag a customer's browser
+      params.delete('family')
+      const query = params.toString()
+      safe(() => history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash))
+    }
     track('session_page_load', {
       referrer: document.referrer || undefined,
       src: params.get('src') || params.get('utm_source') || params.get('ref') || undefined,
