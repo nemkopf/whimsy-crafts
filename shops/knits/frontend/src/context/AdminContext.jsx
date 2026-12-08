@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from 'react'
+import { markFamilyDevice } from '../analytics'
 
 const AdminContext = createContext(null)
 
@@ -7,6 +8,7 @@ export function AdminProvider({ children }) {
 
   function login(t) {
     sessionStorage.setItem('adminToken', t)
+    markFamilyDevice() // anyone who logs into the admin is family, not a customer
     setToken(t)
   }
 

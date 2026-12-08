@@ -19,6 +19,7 @@ let seq = 0
 let sid = ''
 let vid = ''
 let started = false
+let family = false        // this browser belongs to the family (admin login or ?family=1)
 let page = null           // { path, startedAt, maxScroll } for the page currently shown
 const nativeFetch = typeof window !== 'undefined' && window.fetch ? window.fetch.bind(window) : null
 
@@ -49,6 +50,7 @@ export function track(type, props = {}) {
     if (!started || queue.length >= MAX_QUEUE || location.pathname.startsWith('/admin')) return
     queue.push({
       type,
+      ...(family ? { family: true } : {}),
       seq: seq++,
       ts: new Date().toISOString(),
       path: location.pathname + location.search,
@@ -221,6 +223,16 @@ function setUpLifecycle() {
   setInterval(() => flush(), FLUSH_MS)
 }
 
+const FAMILY_KEY = 'wc_family'
+
+// Tag this browser as a family device so its visits can be told apart from customers'.
+// Called on admin login; any site can also be tagged by opening it once with ?family=1
+// (?family=0 removes the tag). Browsers keep this per site, so each site is tagged separately.
+export function markFamilyDevice() {
+  family = true
+  safe(() => localStorage.setItem(FAMILY_KEY, '1'))
+}
+
 export function initAnalytics() {
   safe(() => {
     if (started || typeof window === 'undefined') return
@@ -230,6 +242,9 @@ export function initAnalytics() {
     ;[sid] = storedId('sessionStorage', 'wc_sid')
 
     const params = new URLSearchParams(location.search)
+    if (params.get('family') === '1') markFamilyDevice()
+    if (params.get('family') === '0') safe(() => localStorage.removeItem(FAMILY_KEY))
+    family = safe(() => localStorage.getItem(FAMILY_KEY) === '1') ?? false
     track('session_page_load', {
       referrer: document.referrer || undefined,
       src: params.get('src') || params.get('utm_source') || params.get('ref') || undefined,
